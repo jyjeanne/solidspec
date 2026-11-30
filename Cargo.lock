@@ -630,14 +630,14 @@ dependencies = [
 
 [[package]]
 name = "okf-analyzer"
-version = "0.7.0"
-source = "git+https://github.com/jyjeanne/okf-rs?tag=v0.7.0#e8be24a7f5d8ee8e5d5a6e3e1bd7e5cdcddea1e8"
+version = "0.8.0"
+source = "git+https://github.com/jyjeanne/okf-rs?tag=0.8.0#10e023854b2035d261e6776ad8c01b950a3eda1e"
 dependencies = [
  "anyhow",
- "okf-core",
+ "okf-core 0.8.0",
  "okf-graph",
  "okf-lsp",
- "okf-parser",
+ "okf-parser 0.8.0",
  "okf-tree-sitter",
  "rayon",
  "serde",
@@ -653,7 +653,19 @@ dependencies = [
  "anyhow",
  "encoding_rs",
  "ignore",
- "okf-parser",
+ "okf-parser 0.7.0",
+ "toml 0.8.23",
+]
+
+[[package]]
+name = "okf-core"
+version = "0.8.0"
+source = "git+https://github.com/jyjeanne/okf-rs?tag=0.8.0#10e023854b2035d261e6776ad8c01b950a3eda1e"
+dependencies = [
+ "anyhow",
+ "encoding_rs",
+ "ignore",
+ "okf-parser 0.8.0",
  "toml 0.8.23",
 ]
 
@@ -664,7 +676,7 @@ source = "git+https://github.com/jyjeanne/okf-rs?tag=v0.7.0#e8be24a7f5d8ee8e5d5a
 dependencies = [
  "anyhow",
  "chrono",
- "okf-parser",
+ "okf-parser 0.7.0",
  "okf-render",
  "serde",
  "serde_yaml",
@@ -672,19 +684,19 @@ dependencies = [
 
 [[package]]
 name = "okf-graph"
-version = "0.7.0"
-source = "git+https://github.com/jyjeanne/okf-rs?tag=v0.7.0#e8be24a7f5d8ee8e5d5a6e3e1bd7e5cdcddea1e8"
+version = "0.8.0"
+source = "git+https://github.com/jyjeanne/okf-rs?tag=0.8.0#10e023854b2035d261e6776ad8c01b950a3eda1e"
 dependencies = [
- "okf-parser",
+ "okf-parser 0.8.0",
 ]
 
 [[package]]
 name = "okf-lsp"
-version = "0.7.0"
-source = "git+https://github.com/jyjeanne/okf-rs?tag=v0.7.0#e8be24a7f5d8ee8e5d5a6e3e1bd7e5cdcddea1e8"
+version = "0.8.0"
+source = "git+https://github.com/jyjeanne/okf-rs?tag=0.8.0#10e023854b2035d261e6776ad8c01b950a3eda1e"
 dependencies = [
  "anyhow",
- "okf-parser",
+ "okf-parser 0.8.0",
  "serde_json",
 ]
 
@@ -701,22 +713,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "okf-parser"
+version = "0.8.0"
+source = "git+https://github.com/jyjeanne/okf-rs?tag=0.8.0#10e023854b2035d261e6776ad8c01b950a3eda1e"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "serde",
+ "serde_yaml",
+ "walkdir",
+]
+
+[[package]]
 name = "okf-render"
 version = "0.7.0"
 source = "git+https://github.com/jyjeanne/okf-rs?tag=v0.7.0#e8be24a7f5d8ee8e5d5a6e3e1bd7e5cdcddea1e8"
 dependencies = [
- "okf-parser",
+ "okf-parser 0.7.0",
 ]
 
 [[package]]
 name = "okf-tree-sitter"
-version = "0.7.0"
-source = "git+https://github.com/jyjeanne/okf-rs?tag=v0.7.0#e8be24a7f5d8ee8e5d5a6e3e1bd7e5cdcddea1e8"
+version = "0.8.0"
+source = "git+https://github.com/jyjeanne/okf-rs?tag=0.8.0#10e023854b2035d261e6776ad8c01b950a3eda1e"
 dependencies = [
  "anyhow",
  "chrono",
- "okf-core",
- "okf-parser",
+ "okf-core 0.8.0",
+ "okf-parser 0.8.0",
  "serde",
  "tree-sitter",
  "tree-sitter-c-sharp",
@@ -1044,9 +1068,9 @@ dependencies = [
  "git2",
  "log",
  "okf-analyzer",
- "okf-core",
+ "okf-core 0.7.0",
  "okf-generator",
- "okf-parser",
+ "okf-parser 0.7.0",
  "okf-validator",
  "predicates",
  "regex",
