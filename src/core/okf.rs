@@ -58,8 +58,29 @@ pub fn generate(project_root: &Path, output_dir: &Path) -> Result<GenerateReport
         .context("failed to analyze project")?;
 
     let source_revision = okf_core::git::head_revision(&project.root);
-    okf_generator::write_bundle(&result.concepts, output_dir, source_revision.as_deref())
-        .with_context(|| format!("failed to write OKF bundle to {}", output_dir.display()))?;
+    let clock = okf_core::git::ChangeClock::starting_now(&project.root);
+    let scan = okf_generator::SourceScan {
+        root: result.root.clone(),
+        files: result.scanned.iter().cloned().collect(),
+        failures: result
+            .failures
+            .iter()
+            .map(|failure| (failure.file.clone(), failure.reason.clone()))
+            .collect(),
+        dita: None,
+    };
+    okf_generator::write_bundle(
+        &result.concepts,
+        output_dir,
+        &okf_generator::WriteOptions {
+            source_revision: source_revision.as_deref(),
+            clock: &clock,
+            discard_body_edits: false,
+            scan: &scan,
+            prune: false,
+        },
+    )
+    .with_context(|| format!("failed to write OKF bundle to {}", output_dir.display()))?;
 
     cache
         .save(&cache_path)
@@ -261,6 +282,24 @@ mod tests {
             second.files_reused_from_cache, first.files_parsed,
             "an unchanged file should be reused from cache on the next run"
         );
+    }
+
+    #[test]
+    fn generate_preserves_hand_edited_bundle_bodies() {
+        let project_dir = TempDir::new().unwrap();
+        write_sample_project(project_dir.path());
+        let output_dir = TempDir::new().unwrap();
+        generate(project_dir.path(), output_dir.path()).unwrap();
+
+        let index = output_dir.path().join("index.md");
+        let edited = format!(
+            "{}\nHand-written notes.\n",
+            std::fs::read_to_string(&index).unwrap()
+        );
+        std::fs::write(&index, &edited).unwrap();
+
+        assert!(generate(project_dir.path(), output_dir.path()).is_err());
+        assert_eq!(std::fs::read_to_string(index).unwrap(), edited);
     }
 
     #[test]
