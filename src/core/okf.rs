@@ -285,6 +285,24 @@ mod tests {
     }
 
     #[test]
+    fn generate_preserves_hand_edited_bundle_bodies() {
+        let project_dir = TempDir::new().unwrap();
+        write_sample_project(project_dir.path());
+        let output_dir = TempDir::new().unwrap();
+        generate(project_dir.path(), output_dir.path()).unwrap();
+
+        let index = output_dir.path().join("index.md");
+        let edited = format!(
+            "{}\nHand-written notes.\n",
+            std::fs::read_to_string(&index).unwrap()
+        );
+        std::fs::write(&index, &edited).unwrap();
+
+        assert!(generate(project_dir.path(), output_dir.path()).is_err());
+        assert_eq!(std::fs::read_to_string(index).unwrap(), edited);
+    }
+
+    #[test]
     fn validate_reports_no_issues_for_a_freshly_generated_bundle() {
         let project_dir = TempDir::new().unwrap();
         write_sample_project(project_dir.path());
