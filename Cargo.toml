@@ -54,10 +54,10 @@ chrono = "0.4"
 # `okf-rs` binary. Pinned to a tagged release, not a branch, so the
 # resolved commit only moves when this Cargo.toml is deliberately bumped.
 okf-core = { git = "https://github.com/jyjeanne/okf-rs", tag = "v0.9.0" }
-okf-analyzer = { git = "https://github.com/jyjeanne/okf-rs", tag = "0.8.0" }
-okf-generator = { git = "https://github.com/jyjeanne/okf-rs", tag = "0.8.0" }
-okf-validator = { git = "https://github.com/jyjeanne/okf-rs", tag = "0.8.0" }
-okf-parser = { git = "https://github.com/jyjeanne/okf-rs", tag = "0.8.0" }
+okf-analyzer = { git = "https://github.com/jyjeanne/okf-rs", tag = "v0.9.0" }
+okf-generator = { git = "https://github.com/jyjeanne/okf-rs", tag = "v0.9.0" }
+okf-validator = { git = "https://github.com/jyjeanne/okf-rs", tag = "v0.9.0" }
+okf-parser = { git = "https://github.com/jyjeanne/okf-rs", tag = "v0.9.0" }
 
 [lints.rust]
 future-incompatible = { level = "warn", priority = -1 }
