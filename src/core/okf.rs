@@ -58,8 +58,29 @@ pub fn generate(project_root: &Path, output_dir: &Path) -> Result<GenerateReport
         .context("failed to analyze project")?;
 
     let source_revision = okf_core::git::head_revision(&project.root);
-    okf_generator::write_bundle(&result.concepts, output_dir, source_revision.as_deref())
-        .with_context(|| format!("failed to write OKF bundle to {}", output_dir.display()))?;
+    let clock = okf_core::git::ChangeClock::starting_now(&project.root);
+    let scan = okf_generator::SourceScan {
+        root: result.root.clone(),
+        files: result.scanned.iter().cloned().collect(),
+        failures: result
+            .failures
+            .iter()
+            .map(|failure| (failure.file.clone(), failure.reason.clone()))
+            .collect(),
+        dita: None,
+    };
+    okf_generator::write_bundle(
+        &result.concepts,
+        output_dir,
+        &okf_generator::WriteOptions {
+            source_revision: source_revision.as_deref(),
+            clock: &clock,
+            discard_body_edits: false,
+            scan: &scan,
+            prune: false,
+        },
+    )
+    .with_context(|| format!("failed to write OKF bundle to {}", output_dir.display()))?;
 
     cache
         .save(&cache_path)
