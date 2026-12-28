@@ -27,7 +27,7 @@ semver = "1"
 tera = "2"
 
 # Git integration
-git2 = "0.21"
+git2 = "0.22"
 
 # Regex
 regex = "1"
