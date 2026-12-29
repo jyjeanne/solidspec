@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: config
-resource: src/config/mod.rs#L1-L527
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/config/mod.rs#L1-L553
+x-okf-rs-fingerprint: sha256:da1b019d546cc3f6395cda8abc49acd44a9a5d9acd8ef09d5191b10e5c9d7cd9
+x-okf-rs-body-hash: sha256:496b9bea5261b74f67df191120580a0e2dba817cb605824c24f1f17a22663db4
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter
@@ -61,6 +64,7 @@ relationships:
 - [new](../../functions/src/config/RootConfig/new.md)
 - [load](../../functions/src/config/RootConfig/load.md)
 - [save](../../functions/src/config/RootConfig/save.md)
+- [set_schema](../../functions/src/config/RootConfig/set_schema.md)
 - [ProjectInternalConfig](../../classes/src/config/ProjectInternalConfig.md)
 - [CatalogList](../../classes/src/config/CatalogList.md)
 - [save](../../functions/src/config/ProjectInternalConfig/save.md)
@@ -68,6 +72,7 @@ relationships:
 - [save](../../functions/src/config/InitOptions/save.md)
 - [find_project_root](../../functions/src/config/find_project_root.md)
 - [project_default_schema](../../functions/src/config/project_default_schema.md)
+- [set_schema_adds_a_missing_pipeline_section_as_a_table](../../functions/src/config/set_schema_adds_a_missing_pipeline_section_as_a_table.md)
 - [new_config_has_correct_defaults](../../functions/src/config/new_config_has_correct_defaults.md)
 - [round_trip_serialize_deserialize](../../functions/src/config/round_trip_serialize_deserialize.md)
 - [load_valid_config](../../functions/src/config/load_valid_config.md)

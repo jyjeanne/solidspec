@@ -1,12 +1,18 @@
 ---
 type: Rust Function
 title: compute_drift
-resource: src/core/analyzer.rs#L433-L539
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L432-L532
+x-okf-rs-fingerprint: sha256:2f3911944fd5bcbddc9ebe7d94df0e379df27c2a63d7abfc52189c181d4e6b18
+x-okf-rs-body-hash: sha256:877c04da36d849996532fb343f187b507983df12f2b5562743e1f5e1dd6f5c2e
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/parse_intent
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/test_generator/is_test_file
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/core/intent_parser/IntentStatus/as_str
@@ -31,6 +37,9 @@ relationships:
   - target: functions/src/core/analyzer/drift_score_100_when_all_criteria_uncovered
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/analyzer/drift_none_when_no_intent_md
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -40,6 +49,7 @@ relationships:
 # Calls
 
 - [parse_intent](../../../../functions/src/core/intent_parser/parse_intent.md)
+- [is_test_file](../../../../functions/src/core/test_generator/is_test_file.md)
 - [as_str](../../../../functions/src/core/intent_parser/IntentStatus/as_str.md)
 
 # Called by
@@ -50,3 +60,4 @@ relationships:
 - [drift_zero_when_no_test_files](../../../../functions/src/core/analyzer/drift_zero_when_no_test_files.md)
 - [drift_detects_unsatisfied_criteria](../../../../functions/src/core/analyzer/drift_detects_unsatisfied_criteria.md)
 - [drift_score_100_when_all_criteria_uncovered](../../../../functions/src/core/analyzer/drift_score_100_when_all_criteria_uncovered.md)
+- [drift_none_when_no_intent_md](../../../../functions/src/core/analyzer/drift_none_when_no_intent_md.md)

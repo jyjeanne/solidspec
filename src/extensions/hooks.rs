@@ -33,22 +33,23 @@ pub fn fire_hooks(trigger: &str, project_root: &Path, registry: &ExtensionRegist
                     .env("HOOK_TRIGGER", trigger)
                     .output()
             } else {
-                // Try sh (Git Bash / MSYS2), fall back to cmd
-                Command::new("sh")
+                // Batch files run in cmd, anything else in sh (Git Bash /
+                // MSYS2). Without sh the hook fails: handing a `.sh` file to
+                // cmd opens it by file association, which can show an
+                // "Open with" dialog and block forever.
+                let mut command = if matches!(ext, "cmd" | "bat") {
+                    let mut command = Command::new("cmd");
+                    command.arg("/C");
+                    command
+                } else {
+                    Command::new("sh")
+                };
+                command
                     .arg(&hook_path)
                     .env("EXTENSION_ID", ext_id)
                     .env("PROJECT_ROOT", project_root)
                     .env("HOOK_TRIGGER", trigger)
                     .output()
-                    .or_else(|_| {
-                        Command::new("cmd")
-                            .args(["/C"])
-                            .arg(&hook_path)
-                            .env("EXTENSION_ID", ext_id)
-                            .env("PROJECT_ROOT", project_root)
-                            .env("HOOK_TRIGGER", trigger)
-                            .output()
-                    })
             }
         } else {
             Command::new("sh")

@@ -1,10 +1,11 @@
 //! Workflow schema loading and resolution.
 //!
 //! Schemas define workflow artifact graphs in YAML. Resolution follows
-//! a 3-level cascade:
+//! a 2-level cascade:
 //! 1. `.solidspec/workflows/<name>/schema.yaml` — project-local
 //! 2. Built-in schemas embedded in the binary
-//! 3. Default: `spec-driven` built-in schema
+//!
+//! Any other name is an error.
 
 use std::path::Path;
 
@@ -104,11 +105,15 @@ impl WorkflowSchema {
     }
 }
 
-/// 3-level schema resolution.
+/// 2-level schema resolution.
 ///
 /// 1. Project-local: `.solidspec/workflows/<name>/schema.yaml`
 /// 2. Built-in: embedded in binary
-/// 3. Default: `spec-driven` built-in
+///
+/// Any other name is an error, so that a typo never runs another workflow.
+/// The returned schema is named after `name`, not after the `name:` field of a
+/// project-local file, which is often left over from the schema it was copied
+/// from.
 pub fn resolve_schema(name: &str, project_root: &Path) -> Result<(WorkflowSchema, SchemaSource)> {
     // Level 1: project-local override
     let local_path = project_root
@@ -118,7 +123,8 @@ pub fn resolve_schema(name: &str, project_root: &Path) -> Result<(WorkflowSchema
         .join("schema.yaml");
     if local_path.exists() {
         let content = std::fs::read_to_string(&local_path)?;
-        let schema = WorkflowSchema::parse(&content)?;
+        let mut schema = WorkflowSchema::parse(&content)?;
+        schema.name = name.to_string();
         return Ok((schema, SchemaSource::ProjectLocal(local_path)));
     }
 
@@ -128,9 +134,14 @@ pub fn resolve_schema(name: &str, project_root: &Path) -> Result<(WorkflowSchema
         return Ok((schema, SchemaSource::Builtin));
     }
 
-    // Level 3: default fallback
-    let schema = WorkflowSchema::parse(builtin::SPEC_DRIVEN)?;
-    Ok((schema, SchemaSource::Default))
+    let available: Vec<String> = list_available_schemas(project_root)
+        .into_iter()
+        .map(|schema| schema.name)
+        .collect();
+    anyhow::bail!(
+        "Unknown schema '{name}'. Available: {}. Run 'solidspec schemas' for details on each.",
+        available.join(", ")
+    )
 }
 
 /// Where the schema was resolved from.
@@ -138,7 +149,6 @@ pub fn resolve_schema(name: &str, project_root: &Path) -> Result<(WorkflowSchema
 pub enum SchemaSource {
     ProjectLocal(std::path::PathBuf),
     Builtin,
-    Default,
 }
 
 /// True for schemas that follow the IDSD workflow: an `intent` phase runs
@@ -276,11 +286,22 @@ mod tests {
     }
 
     #[test]
-    fn resolve_unknown_falls_back_to_default() {
+    fn resolve_unknown_is_an_error_listing_the_available_schemas() {
         let dir = TempDir::new().unwrap();
-        let (schema, source) = resolve_schema("nonexistent", dir.path()).unwrap();
-        assert_eq!(schema.name, "spec-driven");
-        assert_eq!(source, SchemaSource::Default);
+        let workflow = dir.path().join(".solidspec/workflows/my-flow");
+        std::fs::create_dir_all(&workflow).unwrap();
+        std::fs::write(workflow.join("schema.yaml"), builtin::MINIMAL).unwrap();
+
+        let error = resolve_schema("tdd-drivn", dir.path())
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("Unknown schema 'tdd-drivn'"), "{error}");
+        assert!(error.contains("tdd-driven"), "{error}");
+        assert!(error.contains("my-flow"), "{error}");
+
+        // Named after its directory, not after minimal's own `name:` field.
+        let (schema, _) = resolve_schema("my-flow", dir.path()).unwrap();
+        assert_eq!(schema.name, "my-flow");
     }
 
     #[test]

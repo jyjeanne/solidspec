@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: sync_preserves_trailing_newline
-resource: src/core/apex.rs#L828-L842
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L825-L839
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:7e6c1768cd666fc64a0dc81ca97988829196e8541d222b9796c94d3031e5a009
+x-okf-rs-body-hash: sha256:c27ed335a25a17079d77b6989bae4dbbb38e8936c0f5c4fc66bf2709ef2c46cb
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/make_execute_log
     resolved_by: tree-sitter

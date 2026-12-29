@@ -39,6 +39,9 @@ pub struct GenerateReport {
     pub by_kind: BTreeMap<ConceptKind, usize>,
     pub files_parsed: usize,
     pub files_reused_from_cache: usize,
+    /// Why files of concepts missing from the source were left in the
+    /// bundle, where `analyze` still counts them as existing symbols.
+    pub warnings: Vec<String>,
 }
 
 /// Analyzes `project_root` and writes an OKF bundle to `output_dir`.
@@ -47,7 +50,22 @@ pub struct GenerateReport {
 /// exposed here: it spawns real language-server processes, which is a very
 /// different operational shape (external processes, per-language servers)
 /// than the rest of this module's promise of no external tools.
+///
+/// Concepts gone from the source are marked as removed, or left as they are
+/// with an entry in [`GenerateReport::warnings`] when okf-rs can't be sure
+/// (a file with a syntax error, no git history).
 pub fn generate(project_root: &Path, output_dir: &Path) -> Result<GenerateReport> {
+    generate_with(project_root, output_dir, false)
+}
+
+/// [`generate`], deleting the files of every concept gone from the source
+/// when `prune` is set. Fails without changing the bundle if a source file
+/// can't be fully parsed.
+pub fn generate_with(
+    project_root: &Path,
+    output_dir: &Path,
+    prune: bool,
+) -> Result<GenerateReport> {
     let project = okf_core::Project::load(project_root)
         .with_context(|| format!("failed to scan project at {}", project_root.display()))?;
 
@@ -69,7 +87,7 @@ pub fn generate(project_root: &Path, output_dir: &Path) -> Result<GenerateReport
             .collect(),
         dita: None,
     };
-    okf_generator::write_bundle(
+    let summary = okf_generator::write_bundle(
         &result.concepts,
         output_dir,
         &okf_generator::WriteOptions {
@@ -77,7 +95,7 @@ pub fn generate(project_root: &Path, output_dir: &Path) -> Result<GenerateReport
             clock: &clock,
             discard_body_edits: false,
             scan: &scan,
-            prune: false,
+            prune,
         },
     )
     .with_context(|| format!("failed to write OKF bundle to {}", output_dir.display()))?;
@@ -96,6 +114,12 @@ pub fn generate(project_root: &Path, output_dir: &Path) -> Result<GenerateReport
         by_kind,
         files_parsed: stats.reparsed,
         files_reused_from_cache: stats.reused,
+        // The generator names its own CLI in its advice.
+        warnings: summary
+            .warnings
+            .iter()
+            .map(|warning| warning.replace("`okf-rs generate", "`solidspec okf generate"))
+            .collect(),
     })
 }
 
@@ -300,6 +324,52 @@ mod tests {
 
         assert!(generate(project_dir.path(), output_dir.path()).is_err());
         assert_eq!(std::fs::read_to_string(index).unwrap(), edited);
+    }
+
+    #[test]
+    fn deleted_symbols_kept_without_git_history_are_reported_and_prunable() {
+        let project_dir = TempDir::new().unwrap();
+        let source = project_dir.path().join("lib.rs");
+        std::fs::write(&source, "pub fn keep() {}\npub fn gone() {}\n").unwrap();
+        let bundle = project_dir.path().join(DEFAULT_BUNDLE_DIR);
+        assert!(
+            generate(project_dir.path(), &bundle)
+                .unwrap()
+                .warnings
+                .is_empty()
+        );
+
+        std::fs::write(&source, "pub fn keep() {}\n").unwrap();
+        let report = generate(project_dir.path(), &bundle).unwrap();
+        assert_eq!(report.warnings.len(), 1, "{:?}", report.warnings);
+        assert!(report.warnings[0].contains("`solidspec okf generate --prune`"));
+
+        let report = generate_with(project_dir.path(), &bundle, true).unwrap();
+        assert!(report.warnings.is_empty());
+        let index = BundleIndex::load(&bundle).unwrap().unwrap();
+        assert!(index.has_symbol("keep"));
+        assert!(!index.has_symbol("gone"));
+    }
+
+    #[test]
+    fn deleted_symbols_kept_after_an_incomplete_scan_are_reported() {
+        let project_dir = TempDir::new().unwrap();
+        let source = project_dir.path().join("lib.rs");
+        std::fs::write(&source, "pub fn keep() {}\npub fn gone() {}\n").unwrap();
+        let bundle = project_dir.path().join(DEFAULT_BUNDLE_DIR);
+        generate(project_dir.path(), &bundle).unwrap();
+
+        std::fs::write(&source, "pub fn keep() {}\n").unwrap();
+        std::fs::write(project_dir.path().join("bad.rs"), "pub fn broken( {\n").unwrap();
+        let report = generate(project_dir.path(), &bundle).unwrap();
+        assert!(
+            report
+                .warnings
+                .iter()
+                .any(|w| w.contains("incomplete scan")),
+            "{:?}",
+            report.warnings
+        );
     }
 
     #[test]

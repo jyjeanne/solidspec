@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: format_review_report
-resource: src/core/review/report.rs#L6-L127
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review/report.rs#L6-L127
+x-okf-rs-fingerprint: sha256:4b34ad4e81161a7a5bcb4adfbabe689f47299a1b5f2d454a9e32b96db837d3ac
+x-okf-rs-body-hash: sha256:a203d7d8769b277456d36725f9d5b18e370aa5fcf4a3f247f8e093cc39384386
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/review/run
     resolved_by: tree-sitter

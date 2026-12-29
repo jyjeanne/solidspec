@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: lane_findings_from_report
-resource: src/core/fan_out.rs#L137-L155
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/fan_out.rs#L140-L158
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:b31c93b74c1c484082ee2db1b02d1573e3b320f60b84442cef484c4e92cdff28
+x-okf-rs-body-hash: sha256:ec557a1fde9b1be6191aacb315f120475fdefa07fcee19af10e4bd22fc9e0fb1
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/fan_out/lane_covers_dimension
     resolved_by: tree-sitter

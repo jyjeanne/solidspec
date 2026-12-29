@@ -87,6 +87,7 @@
 - [completions](../modules/tests/completions.md) — Rust Module
 - [evidence](../modules/tests/evidence.md) — Rust Module
 - [init](../modules/tests/init.md) — Rust Module
+- [install_script](../modules/tests/install_script.md) — Rust Module
 - [okf_extension](../modules/tests/okf_extension.md) — Rust Module
 - [pipeline](../modules/tests/pipeline.md) — Rust Module
 - [schemas](../modules/tests/schemas.md) — Rust Module

@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: upgrade
-resource: src/cli/upgrade.rs#L1-L158
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/cli/upgrade.rs#L1-L158
+x-okf-rs-fingerprint: sha256:49c80eaefbbd5f84b8586785e94ae1107734578a69cb0e5989c47d5ff738f50c
+x-okf-rs-body-hash: sha256:b2798bb9dcd553852b6a23a7d7a4f8b5a6d9bbde4e94af300b739f9a21dea5ec
+x-okf-rs-relationships:
   imports:
   - target: external/anyhow-context-result
     resolved_by: tree-sitter

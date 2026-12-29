@@ -13,6 +13,7 @@ APEX workflow (Analyze-Plan-Execute-eXamine):
 - After each task, update tasks.md: change `- [ ]` to `- [x]`
 - Tasks marked [P] can be done in parallel
 4. Validate: Run type checking and tests; verify acceptance criteria
+- In each test file, once all its tests are real and pass, change every `STATUS: NOT IMPLEMENTED` line to `STATUS: IMPLEMENTED` (`solidspec evidence` and `solidspec analyze` count only those files)
 5. eXamine (optional): Adversarial review for security and quality
 
 If the /apex skill is installed in this agent, invoke it directly:

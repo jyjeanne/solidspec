@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: translate_placeholder
-resource: src/agents/formats.rs#L4-L21
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T20:02:30Z"
+x-okf-rs-source: src/agents/formats.rs#L4-L21
+x-okf-rs-fingerprint: sha256:fe55390e71f3cde9c905870ad44a65e7780ece39cb1b056c33f078de653f1030
+x-okf-rs-body-hash: sha256:7e1e1bf5846e358d49075e95182db851bc9121fbb2c520db959308428abc334a
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/agents/formats/translate_to_toml_replaces_arguments
     resolved_by: tree-sitter

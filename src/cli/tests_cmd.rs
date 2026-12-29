@@ -8,6 +8,7 @@ pub fn run(
     framework: Option<&str>,
     output: Option<&str>,
     dry_run: bool,
+    force: bool,
 ) -> Result<()> {
     let cwd = std::env::current_dir()?;
     let project_root = config::find_project_root(&cwd)
@@ -75,8 +76,9 @@ pub fn run(
 
     std::fs::create_dir_all(&output_dir)?;
 
-    // Clean up stale test files from previous runs (matching framework extension)
-    if let Ok(entries) = std::fs::read_dir(&output_dir) {
+    // With --force, remove the test files of previous runs (matching framework
+    // extension), including those of stories that were renamed since.
+    if force && let Ok(entries) = std::fs::read_dir(&output_dir) {
         let ext = &fw.file_extension;
         for entry in entries.flatten() {
             let path = entry.path();
@@ -85,7 +87,10 @@ pub fn run(
                 .map(|n| n.to_string_lossy())
                 .unwrap_or_default();
             // Remove only generated test files (us<N>_ pattern)
-            if name.starts_with("us") && name.ends_with(ext.as_str()) && path.is_file() {
+            if test_generator::is_generated_name(&name)
+                && name.ends_with(ext.as_str())
+                && path.is_file()
+            {
                 std::fs::remove_file(&path).ok();
             }
         }
@@ -111,6 +116,10 @@ pub fn run(
         let priority = &group[0].story_priority;
         let file_name = test_generator::test_file_name(*idx, title, &fw);
         let file_path = output_dir.join(&file_name);
+        if file_path.exists() && !force {
+            println!("  Kept existing {file_name} (--force replaces it)");
+            continue;
+        }
 
         let content =
             test_generator::render_test_file(&feature_dir_name, *idx, title, priority, group, &fw);

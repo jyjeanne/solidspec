@@ -49,12 +49,18 @@ pub fn run(
         (from, to)
     };
 
-    // Filter phases (schema selects SDD vs IDSD phase set)
-    let phases = pipeline::filter_phases(schema, from, to)?;
-
-    // Resolved artifact graph, so should_skip can consult each phase's
-    // `generates` declaration (honors project-local schema overrides).
+    // The artifact graph decides which phases run, and lets should_skip consult
+    // each phase's `generates` declaration (honors project-local schemas).
     let (artifact_graph, _) = crate::core::schema::load_graph(schema, &project_root)?;
+    let phases = pipeline::filter_phases(&pipeline::phases_for_graph(&artifact_graph), from, to)?;
+    let custom_artifacts = pipeline::custom_artifacts(&artifact_graph);
+    if !custom_artifacts.is_empty() {
+        println!(
+            "Note: the pipeline can't produce these artifacts of schema '{schema}', write them \
+             yourself or with your agent: {}\n",
+            custom_artifacts.join(", ")
+        );
+    }
 
     // Resolve or create feature
     let is_new = new_desc.is_some();
@@ -100,7 +106,8 @@ pub fn run(
     if dry_run {
         for (i, phase) in phases.iter().enumerate() {
             let agent = root_config.pipeline.agent_for_phase(phase, default_agent);
-            let skip = pipeline::should_skip(phase, &feature_dir, force, &artifact_graph);
+            let skip = pipeline::should_skip(phase, &feature_dir, force, &artifact_graph)
+                && !should_retry_agent(phase, &feature_dir, &agent_mode, &artifact_graph);
             let ptype = pipeline::phase_type(phase);
             let type_label = if ptype == pipeline::PhaseType::Handoff {
                 " [HANDOFF]"
@@ -130,13 +137,17 @@ pub fn run(
     // The specify phase will create it with the correct numbering.
 
     let mut results: Vec<pipeline::PhaseResult> = Vec::new();
+    let mut failed_phases: Vec<&str> = Vec::new();
 
     for (i, phase) in phases.iter().enumerate() {
         let agent = root_config.pipeline.agent_for_phase(phase, default_agent);
         let ptype = pipeline::phase_type(phase);
 
         // Check skip
-        if pipeline::should_skip(phase, &feature_dir, force, &artifact_graph) {
+        let completed = pipeline::should_skip(phase, &feature_dir, force, &artifact_graph);
+        let retry_agent =
+            completed && should_retry_agent(phase, &feature_dir, &agent_mode, &artifact_graph);
+        if completed && !retry_agent {
             let reason = skip_reason(phase, &feature_dir);
             println!(
                 "  Phase {}/{}: {} ({})\n    ○ skipped — {reason}",
@@ -171,20 +182,39 @@ pub fn run(
 
         // Execute phase
         let start = Instant::now();
-        let result = execute_phase(
-            phase,
-            &feature_dir_name,
-            &feature_dir,
-            &project_root,
-            &agent,
-            new_desc,
-            auto,
-            &agent_mode,
-            schema,
-        );
+        let result = if retry_agent {
+            println!("    ↻ The agent failed here in an earlier run, trying it again");
+            retry_agent_phase(&agent, phase, &feature_dir_name, &project_root, auto)
+        } else {
+            execute_phase(
+                phase,
+                &feature_dir_name,
+                &feature_dir,
+                &project_root,
+                &agent,
+                new_desc,
+                auto,
+                force,
+                &agent_mode,
+                schema,
+            )
+        };
         let elapsed_ms = start.elapsed().as_millis() as u64;
 
         match result {
+            // The agent failed under --auto, but its scaffold was written:
+            // keep going, and report the failure in the log and exit code.
+            Err(e) if e.is::<AgentFailed>() => {
+                println!("    ✗ {e}");
+                failed_phases.push(phase);
+                results.push(pipeline::PhaseResult {
+                    name: phase.to_string(),
+                    agent,
+                    status: pipeline::PhaseStatus::Failed,
+                    duration_ms: elapsed_ms,
+                    output: e.to_string(),
+                });
+            }
             Ok(output) => {
                 let status = if ptype == pipeline::PhaseType::Handoff {
                     pipeline::PhaseStatus::Handoff
@@ -204,21 +234,6 @@ pub fn run(
                     duration_ms: elapsed_ms,
                     output,
                 });
-
-                // After intent or specify with --new, re-detect the actual feature dir
-                // (both commands create the dir with their own numbering).
-                // Resolve by the new feature's numeric prefix — full resolution honors
-                // SOLIDSPEC_FEATURE and the current git branch, which can point at a
-                // DIFFERENT feature (e.g. when branch creation failed) and would make
-                // later phases overwrite that feature's artifacts.
-                if (*phase == "intent" || *phase == "specify")
-                    && is_new
-                    && let Some(ref prefix) = new_feature_prefix
-                {
-                    feature_dir_name =
-                        feature::find_feature_dir_by_prefix(&project_root.join("specs"), prefix)?;
-                    feature_dir = project_root.join("specs").join(&feature_dir_name);
-                }
             }
             Err(e) => {
                 println!("    ✗ FAILED: {e}");
@@ -236,11 +251,37 @@ pub fn run(
                 anyhow::bail!("Pipeline stopped at phase '{}': {e}", phase);
             }
         }
+
+        // After intent or specify with --new, re-detect the actual feature dir
+        // (both commands create the dir with their own numbering).
+        // Resolve by the new feature's numeric prefix — full resolution honors
+        // SOLIDSPEC_FEATURE and the current git branch, which can point at a
+        // DIFFERENT feature (e.g. when branch creation failed) and would make
+        // later phases overwrite that feature's artifacts.
+        if (*phase == "intent" || *phase == "specify")
+            && is_new
+            && let Some(ref prefix) = new_feature_prefix
+        {
+            feature_dir_name =
+                feature::find_feature_dir_by_prefix(&project_root.join("specs"), prefix)?;
+            feature_dir = project_root.join("specs").join(&feature_dir_name);
+        }
     }
 
     // Write pipeline log
     if feature_dir.exists() {
         pipeline::write_log(&feature_dir, &feature_dir_name, &results)?;
+    }
+
+    if !failed_phases.is_empty() {
+        println!("\nLog: specs/{feature_dir_name}/pipeline-log.md");
+        anyhow::bail!(
+            "The AI agent failed in {} phase(s): {}. Their files may still hold scaffold content.\n  \
+             Fix: run 'solidspec continue {feature_dir_name}' to try again, or \
+             /solidspec-<phase> {feature_dir_name} in your agent for each of them.",
+            failed_phases.len(),
+            failed_phases.join(", ")
+        );
     }
 
     let agent_list: Vec<String> = {
@@ -269,6 +310,42 @@ pub fn run(
     );
 
     Ok(())
+}
+
+/// An agent CLI that ran and failed under `--auto`, as opposed to an error
+/// that has to stop the pipeline.
+#[derive(Debug, thiserror::Error)]
+#[error("{prefix}: {0}", prefix = pipeline::AGENT_FAILED)]
+struct AgentFailed(String);
+
+/// Whether a phase that looks complete only holds the scaffold left by a
+/// failed agent. `clarify` is left out: `should_skip` already checks its
+/// markers.
+fn should_retry_agent(
+    phase: &str,
+    feature_dir: &std::path::Path,
+    agent_mode: &AgentMode,
+    graph: &crate::core::artifact_graph::ArtifactGraph,
+) -> bool {
+    *agent_mode != AgentMode::Disabled
+        && phase != "clarify"
+        && pipeline::agent_failure_unresolved(phase, feature_dir, graph)
+}
+
+/// Run only the agent part of a phase, on the files already there: running
+/// the whole phase would replace them with a new scaffold.
+fn retry_agent_phase(
+    agent: &str,
+    phase: &str,
+    feature_dir_name: &str,
+    project_root: &std::path::Path,
+    auto: bool,
+) -> Result<String> {
+    if auto && !invoker::supports_cli(agent) {
+        return Err(AgentFailed(format!("the '{agent}' CLI is not available")).into());
+    }
+    invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
+    Ok(format!("{phase} completed by the agent"))
 }
 
 /// Agent execution mode for the pipeline.
@@ -339,6 +416,9 @@ fn refresh_knowledge_graph(project_root: &std::path::Path) {
     match crate::core::okf::refresh_if_present(project_root) {
         None => {} // no bundle for this project — nothing to refresh, stay silent
         Some(Ok(report)) => {
+            for warning in &report.warnings {
+                println!("    Warning: {warning}");
+            }
             println!(
                 "    ↻ Knowledge graph refreshed: {} concept(s) in {}/",
                 report.total_concepts,
@@ -360,13 +440,17 @@ fn execute_phase(
     agent: &str,
     new_desc: Option<&str>,
     auto: bool,
+    force: bool,
     agent_mode: &AgentMode,
     schema: &str,
 ) -> Result<String> {
     match phase {
         "intent" => {
             let desc = new_desc.unwrap_or(feature_dir_name);
-            crate::cli::intent::run(desc, None)?;
+            // Resuming a feature that has no intent.md yet: add it there
+            // instead of creating a second feature.
+            let existing = feature_dir.exists().then_some(feature_dir_name);
+            crate::cli::intent::run(desc, existing)?;
             Ok("intent.md created".into())
         }
         "specify" => {
@@ -402,7 +486,7 @@ fn execute_phase(
             Ok("clarification complete".into())
         }
         "plan" => {
-            crate::cli::plan::run(Some(feature_dir_name), Some(schema))?;
+            crate::cli::plan::generate(Some(feature_dir_name), Some(schema), force)?;
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
@@ -418,7 +502,11 @@ fn execute_phase(
             Ok("security-review.md created".into())
         }
         "tasks" => {
-            crate::cli::tasks::run(Some(feature_dir_name), schema)?;
+            // The phase also runs when a schema override declares another,
+            // missing file: that is no reason to replace tasks.md.
+            if force || !feature_dir.join("tasks.md").exists() {
+                crate::cli::tasks::run(Some(feature_dir_name), schema, force)?;
+            }
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
@@ -426,7 +514,7 @@ fn execute_phase(
             Ok("tasks.md generated".into())
         }
         "tests" => {
-            crate::cli::tests_cmd::run(Some(feature_dir_name), None, None, false)?;
+            crate::cli::tests_cmd::run(Some(feature_dir_name), None, None, false, force)?;
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
@@ -575,6 +663,7 @@ fn invoke_or_handoff(
                 std::io::stdin().read_line(&mut input)?;
             } else {
                 println!("    [auto] Continuing despite agent failure");
+                return Err(AgentFailed(error).into());
             }
             Ok(())
         }
@@ -592,7 +681,7 @@ fn skip_reason(phase: &str, _feature_dir: &std::path::Path) -> String {
         "implement" => "all tasks completed".into(),
         "apex" => "apex/*/09-finish.md exists".into(),
         "tdd-tests" => "tdd-red-report.md already exists".into(),
-        "tdd-refactor" => "tdd-refactor-report.md already exists".into(),
+        "tdd-refactor" => "tdd-refactor-report.md is filled in".into(),
         "evidence" => "evidence-report.md already exists".into(),
         "analyze" => "never skipped".into(),
         "review" => "review-report.md already exists".into(),

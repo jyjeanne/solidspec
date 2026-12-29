@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: vscode
-resource: src/core/vscode.rs#L1-L141
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/vscode.rs#L1-L141
+x-okf-rs-fingerprint: sha256:5e3f33c62a50cbc69d5d37752da9088dfe275a5bb6aac83df346789af9f851a2
+x-okf-rs-body-hash: sha256:a4126365697155f553ab7b4e55ac1aabf7849d70a824ef0a6a525297e0fd1036
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

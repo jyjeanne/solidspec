@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run_security_review
-resource: src/core/security_review.rs#L170-L213
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/core/security_review.rs#L170-L213
+x-okf-rs-fingerprint: sha256:e00c869522a92f167e7d9aff985005dded012172d97491b10aaf4e01d701b161
+x-okf-rs-body-hash: sha256:75bffc1539e1d04ecc652635c8e7d00ddfcfb3607546843844bbb2c77058da00
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/security_review/run
     resolved_by: tree-sitter

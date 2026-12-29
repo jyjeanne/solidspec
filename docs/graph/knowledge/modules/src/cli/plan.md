@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: plan
-resource: src/cli/plan.rs#L1-L247
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/cli/plan.rs#L1-L300
+x-okf-rs-fingerprint: sha256:41efb93cf974725c2b87241a742370c89eca1aea9f10f7581c3a778f0fd048b0
+x-okf-rs-body-hash: sha256:d5aa906035051e06e0f4542aad07964f3f974467fd68217950725c049d7f3ef3
+x-okf-rs-relationships:
   imports:
   - target: external/std-collections-hashmap
     resolved_by: tree-sitter
@@ -36,6 +39,8 @@ relationships:
 # Contains
 
 - [run](../../../functions/src/cli/plan/run.md)
+- [write_scaffold](../../../functions/src/cli/plan/write_scaffold.md)
+- [generate](../../../functions/src/cli/plan/generate.md)
 
 # Imports
 

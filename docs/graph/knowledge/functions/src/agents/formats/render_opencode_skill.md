@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: render_opencode_skill
-resource: src/agents/formats.rs#L73-L82
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T20:02:30Z"
+x-okf-rs-source: src/agents/formats.rs#L73-L82
+x-okf-rs-fingerprint: sha256:9af6cd4c1a2a52030536ab328208970e2b4427d62aca6bc4e414b8c48528c214
+x-okf-rs-body-hash: sha256:8863fc037d1f922c0cc94c9d310a5b47a11118ae103b5d691be2811d8287649b
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/formats/standard_command_name
     resolved_by: tree-sitter

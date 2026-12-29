@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run_fan_out
-resource: src/core/fan_out.rs#L538-L564
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/fan_out.rs#L549-L575
+x-okf-rs-fingerprint: sha256:512a597d78a831ff4dfc7406ea09b37e0c66367b327b18dafebd08cd68eca838
+x-okf-rs-body-hash: sha256:9031e08b7f0bb8e0fbb8cc7561182c9f037bafa4845f6de725b036825c45afa0
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/fan_out/run_lane
     resolved_by: tree-sitter

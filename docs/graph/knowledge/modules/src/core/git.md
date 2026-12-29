@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: git
-resource: src/core/git.rs#L1-L143
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-05T10:00:58Z"
+x-okf-rs-source: src/core/git.rs#L1-L143
+x-okf-rs-fingerprint: sha256:daea10ca2d31ee674adaabcd10b3d6ac94b9c220a199dbbf47771e82a8df305d
+x-okf-rs-body-hash: sha256:f01721595514c9d21b57af33e3472b27cff2b3bacc68764e5f673ed7b3a6b239
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

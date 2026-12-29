@@ -2,6 +2,8 @@ use std::path::Path;
 
 use anyhow::Result;
 
+use super::{spec_parser, task_generator, test_generator};
+
 // ── RED report scaffolding ────────────────────────────────────────────────────
 
 /// Build the `tdd-red-report.md` template that the agent will fill in during
@@ -137,7 +139,11 @@ fn build_cycle_sections(criteria: &[String]) -> (String, String) {
         let rows: Vec<String> = criteria[1..]
             .iter()
             .enumerate()
-            .map(|(i, c)| format!("| {} | {} | `_[name]_` | [ ] | [ ] |", i + 2, c))
+            .map(|(i, c)| {
+                // A bare `|` would split the table cell.
+                let c = c.replace('|', "\\|");
+                format!("| {} | {} | `_[name]_` | [ ] | [ ] |", i + 2, c)
+            })
             .collect();
         format!("{}\n{}", header, rows.join("\n"))
     };
@@ -235,6 +241,19 @@ pub fn scaffold_refactor_report(feature_dir: &Path, feature_id: &str) -> Result<
     Ok(report)
 }
 
+/// Table row of the scaffold that an agent replaces with real changes.
+const REFACTOR_EXAMPLE_ROW: &str = "| _example.rs_ |";
+const PENDING_STATUS: &str = "**Status**: [ ] pending";
+
+/// True when `tdd-refactor-report.md` exists and isn't just the scaffold any
+/// more: its status was changed, or its example row was replaced (agents
+/// don't always do both).
+pub fn refactor_finished(feature_dir: &Path) -> bool {
+    std::fs::read_to_string(feature_dir.join("tdd-refactor-report.md")).is_ok_and(|report| {
+        !(report.contains(PENDING_STATUS) && report.contains(REFACTOR_EXAMPLE_ROW))
+    })
+}
+
 // ── RED report parsing ────────────────────────────────────────────────────────
 
 /// Tested (`parse_red_report_extracts_counts`,
@@ -323,6 +342,21 @@ fn extract_acceptance_criteria(feature_dir: &Path) -> Vec<String> {
         }
     }
 
+    // The spec templates list scenarios inside each user story instead.
+    if criteria.is_empty()
+        && let Ok(spec) = spec_parser::parse_spec_content(&content)
+    {
+        criteria = test_generator::extract_scenarios(&spec)
+            .iter()
+            .map(|s| {
+                format!(
+                    "US{}: Given {}, when {}, then {}",
+                    s.story_index, s.given, s.when, s.then
+                )
+            })
+            .collect();
+    }
+
     // Fallback: look for GIVEN/WHEN/THEN acceptance patterns in user stories
     if criteria.is_empty() {
         for line in content.lines() {
@@ -342,15 +376,14 @@ fn extract_task_summary(feature_dir: &Path) -> String {
         return "_[tasks.md not yet generated]_".to_string();
     };
 
-    let pending = content.matches("- [ ] T").count();
-    let done = content.matches("- [x] T").count() + content.matches("- [X] T").count();
+    let (pending, done) = task_generator::count_tasks(&content);
     format!("**{pending} pending** / {done} done (from tasks.md)")
 }
 
 fn count_pending_tasks(feature_dir: &Path) -> usize {
     let tasks_path = feature_dir.join("tasks.md");
     std::fs::read_to_string(&tasks_path)
-        .map(|c| c.matches("- [ ] T").count())
+        .map(|content| task_generator::count_tasks(&content).0)
         .unwrap_or(0)
 }
 
@@ -560,6 +593,44 @@ mod tests {
             report.contains("Refactor Type"),
             "changes table must have refactor type column"
         );
+    }
+
+    #[test]
+    fn refactor_is_finished_only_once_the_scaffold_is_filled_in() {
+        let dir = TempDir::new().unwrap();
+        assert!(!refactor_finished(dir.path()));
+
+        let scaffold = scaffold_refactor_report(dir.path(), "001-cart").unwrap();
+        let path = dir.path().join("tdd-refactor-report.md");
+        std::fs::write(&path, &scaffold).unwrap();
+        assert!(!refactor_finished(dir.path()));
+
+        for (from, to) in [
+            (PENDING_STATUS, "**Status**: [x] complete"),
+            (REFACTOR_EXAMPLE_ROW, "| src/cart.rs |"),
+        ] {
+            assert!(scaffold.contains(from), "the scaffold must contain {from}");
+            std::fs::write(&path, scaffold.replace(from, to)).unwrap();
+            assert!(refactor_finished(dir.path()), "after replacing {from}");
+        }
+    }
+
+    #[test]
+    fn extract_criteria_reads_the_scenarios_of_the_spec_template() {
+        let dir = TempDir::new().unwrap();
+        std::fs::write(
+            dir.path().join("spec.md"),
+            "### User Story 1 - Cart (Priority: P1)\n\n**Acceptance Scenarios**:\n\n\
+             1. **Given** an empty cart, **When** adding an item, **Then** it is shown\n\
+             2. **Given** a cart, **When** choosing red|blue, **Then** it is saved\n",
+        )
+        .unwrap();
+        let report = scaffold_red_report(dir.path(), "001-cart").unwrap();
+        assert!(!report.contains("no acceptance criteria found"));
+        assert!(report.contains(
+            "**Behavior**: US1: Given an empty cart, when adding an item, then it is shown"
+        ));
+        assert!(report.contains("choosing red\\|blue, then it is saved |"));
     }
 
     #[test]

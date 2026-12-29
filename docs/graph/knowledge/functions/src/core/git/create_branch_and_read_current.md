@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: create_branch_and_read_current
-resource: src/core/git.rs#L108-L117
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-05T10:00:58Z"
+x-okf-rs-source: src/core/git.rs#L108-L117
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:5c55c7089edf3fcf0b6afce10502ecf03913bea8cdf58ac79030ab97228c7ff4
+x-okf-rs-body-hash: sha256:92100121c21f304ca786843374220637e2c48a8800e0470c8f51df71f44f7237
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/git/init_repo
     resolved_by: tree-sitter

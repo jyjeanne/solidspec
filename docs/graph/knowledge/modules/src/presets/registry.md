@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: registry
-resource: src/presets/registry.rs#L1-L219
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-03-16T01:36:23Z"
+x-okf-rs-source: src/presets/registry.rs#L1-L219
+x-okf-rs-fingerprint: sha256:d88d1a99146bdfb4c3e39cd16a3a81f2797f67ed156c883e04397e6c555e4f55
+x-okf-rs-body-hash: sha256:e4778d9b425e982d0b017c4e6b442c09af853a8c44e0a30f424db1460fad8e6a
+x-okf-rs-relationships:
   imports:
   - target: external/std-collections-hashmap
     resolved_by: tree-sitter

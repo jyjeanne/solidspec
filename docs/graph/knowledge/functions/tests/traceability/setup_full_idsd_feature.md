@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: setup_full_idsd_feature
-resource: tests/traceability.rs#L46-L183
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:08:58Z"
+x-okf-rs-source: tests/traceability.rs#L46-L183
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:f2f6a969541578a559dae8a9b819cdd6dfe53337d370591607979d7bd4641858
+x-okf-rs-body-hash: sha256:557ce8f7c171ab3b01fcefe57d9aa6dfd1e42e1a7808a2b13bc0a8ea426e54d3
+x-okf-rs-relationships:
   called_by:
   - target: functions/tests/traceability/analyze_prints_traceability_chain_tree
     resolved_by: tree-sitter

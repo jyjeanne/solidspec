@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: ship
-resource: tests/ship.rs#L1-L261
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: tests/ship.rs#L1-L291
+x-okf-rs-fingerprint: sha256:6b05ff125b2cf7dfa661244f78a85c0139198632c0be32c387386affabd6a0ac
+x-okf-rs-body-hash: sha256:ba4cb49b5cb2de79d563e2e6a967af48148ab01d0d1772f66f9a9bed464114e2
+x-okf-rs-relationships:
   imports:
   - target: external/predicates-prelude
     resolved_by: tree-sitter
@@ -30,6 +33,7 @@ relationships:
 - [ship_fails_without_spec_md](../../functions/tests/ship/ship_fails_without_spec_md.md)
 - [ship_decision_ship_when_all_lanes_pass](../../functions/tests/ship/ship_decision_ship_when_all_lanes_pass.md)
 - [status_shows_ship_artifact_after_review](../../functions/tests/ship/status_shows_ship_artifact_after_review.md)
+- [ship_holds_when_the_agent_reply_is_not_a_review](../../functions/tests/ship/ship_holds_when_the_agent_reply_is_not_a_review.md)
 
 # Imports
 

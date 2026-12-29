@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: security_review
-resource: src/core/security_review.rs#L1-L510
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/core/security_review.rs#L1-L510
+x-okf-rs-fingerprint: sha256:ee9e385fcfd7293daf3746e2f99a29bfd7a13c2e2f77305cba6eb3f641a94bc4
+x-okf-rs-body-hash: sha256:b542070529055a74e4917848c9ff595535bdeafc24eea68d7f283065379deba0
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

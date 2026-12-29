@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: ship
-resource: src/cli/ship.rs#L1-L144
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-06-09T16:08:12Z"
+x-okf-rs-source: src/cli/ship.rs#L1-L144
+x-okf-rs-fingerprint: sha256:4b7267f2ab542de10476a3c9e016fdfa0ebd7cffcd9e8fd03d2e98a38754ed50
+x-okf-rs-body-hash: sha256:97c38f7cf3542014fc6e71f89acfda371cace68288590bdf3531e4eb101b5f58
+x-okf-rs-relationships:
   imports:
   - target: external/anyhow-context-result
     resolved_by: tree-sitter

@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: compute_states_shows_blocked_when_deps_missing
-resource: src/core/artifact_graph.rs#L731-L743
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L773-L785
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:e39b32be537321c65caa8b08e218d0bf30a0f32010bc7ca489202b18c9c80277
+x-okf-rs-body-hash: sha256:cc4cf151b8199d04d83f20523b9aebdec8ca1366dab48a787298a9ed209a9378
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/artifact_graph/spec_driven_graph
     resolved_by: tree-sitter

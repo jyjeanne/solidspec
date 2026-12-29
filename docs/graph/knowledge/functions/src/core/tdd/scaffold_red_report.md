@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: scaffold_red_report
-resource: src/core/tdd.rs#L10-L115
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/tdd.rs#L12-L117
+x-okf-rs-fingerprint: sha256:0b6f41be498f7b923d3086a479912514e1b971c0f79b0b1a991ae2ec1f47f988
+x-okf-rs-body-hash: sha256:1b84dabb80800227ad34a133bf0959f0b306b2c575807e6c2783c57a0a4853b8
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/tdd/extract_acceptance_criteria
     resolved_by: tree-sitter
@@ -34,6 +37,9 @@ relationships:
   - target: functions/src/core/tdd/scaffold_red_report_single_ac_has_no_remaining_cycles
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/tdd/extract_criteria_reads_the_scenarios_of_the_spec_template
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -54,3 +60,4 @@ relationships:
 - [scaffold_red_report_has_interface_design_section](../../../../functions/src/core/tdd/scaffold_red_report_has_interface_design_section.md)
 - [scaffold_red_report_tracer_bullet_uses_first_ac](../../../../functions/src/core/tdd/scaffold_red_report_tracer_bullet_uses_first_ac.md)
 - [scaffold_red_report_single_ac_has_no_remaining_cycles](../../../../functions/src/core/tdd/scaffold_red_report_single_ac_has_no_remaining_cycles.md)
+- [extract_criteria_reads_the_scenarios_of_the_spec_template](../../../../functions/src/core/tdd/extract_criteria_reads_the_scenarios_of_the_spec_template.md)

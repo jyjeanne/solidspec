@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: first_feature_dir_after_specify
-resource: tests/tdd.rs#L1401-L1408
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: tests/tdd.rs#L1402-L1409
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:62648aed21535671977c4f9fa2afc8250a9c25fdf86a92911a1d5da7acd7b24a
+x-okf-rs-body-hash: sha256:5d1dc7b485a186b37b81002681f19f1b8254e3d3e499cc513d72e30a9934e3c8
+x-okf-rs-relationships:
   calls:
   - target: functions/tests/common/first_feature_dir
     resolved_by: tree-sitter

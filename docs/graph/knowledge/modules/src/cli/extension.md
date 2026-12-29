@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: extension
-resource: src/cli/extension.rs#L1-L117
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/cli/extension.rs#L1-L117
+x-okf-rs-fingerprint: sha256:344e8a05b726eae91f393c914981efb50f133f353671a661976b31d27c508043
+x-okf-rs-body-hash: sha256:821bf3939f0b6d7c21475e12244abf361d4751e4b5f69e23473f06165b6c1a41
+x-okf-rs-relationships:
   imports:
   - target: external/anyhow-context-result
     resolved_by: tree-sitter

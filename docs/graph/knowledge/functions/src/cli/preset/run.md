@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run
-resource: src/cli/preset.rs#L39-L98
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/cli/preset.rs#L39-L98
+x-okf-rs-fingerprint: sha256:742cbe440c802de5ec52e210bca9f2190eb9dc927275dc193c06d580c7881040
+x-okf-rs-body-hash: sha256:bb459db936fee41a44a364c9e4860ba87865ea58a6154f59b0ffe0c8954bbd47
+x-okf-rs-relationships:
   calls:
   - target: functions/src/config/find_project_root
     resolved_by: tree-sitter

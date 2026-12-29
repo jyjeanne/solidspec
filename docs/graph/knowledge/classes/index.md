@@ -11,6 +11,7 @@
 - [ChangeCommands](../classes/src/cli/change/ChangeCommands.md) — Rust Enum
 - [ExtensionCommands](../classes/src/cli/extension/ExtensionCommands.md) — Rust Enum
 - [OkfCommands](../classes/src/cli/okf/OkfCommands.md) — Rust Enum
+- [AgentFailed](../classes/src/cli/pipeline/AgentFailed.md) — Rust Struct
 - [AgentMode](../classes/src/cli/pipeline/AgentMode.md) — Rust Enum
 - [PresetCommands](../classes/src/cli/preset/PresetCommands.md) — Rust Enum
 - [Step](../classes/src/cli/ux/Step.md) — Rust Struct

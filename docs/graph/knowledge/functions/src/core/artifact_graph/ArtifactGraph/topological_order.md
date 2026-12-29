@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: topological_order
-resource: src/core/artifact_graph.rs#L95-L140
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L96-L141
+x-okf-rs-fingerprint: sha256:9837feadd0124e5ddee328640f293be5799b480e813499f88869fdbd93c59099
+x-okf-rs-body-hash: sha256:e7b45212da3b3e8ee4a07fc707ff542909f9ed146130fb5af3e7c15b42f7b77d
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/IntentStatus/as_str
     resolved_by: tree-sitter
@@ -34,6 +37,9 @@ relationships:
   - target: functions/src/core/schema/intent_apex_converts_to_valid_graph
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/schema/load_graph_one_step
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -54,3 +60,4 @@ relationships:
 - [schema_converts_to_valid_graph](../../../../../functions/src/core/schema/schema_converts_to_valid_graph.md)
 - [apex_driven_converts_to_valid_graph](../../../../../functions/src/core/schema/apex_driven_converts_to_valid_graph.md)
 - [intent_apex_converts_to_valid_graph](../../../../../functions/src/core/schema/intent_apex_converts_to_valid_graph.md)
+- [load_graph_one_step](../../../../../functions/src/core/schema/load_graph_one_step.md)

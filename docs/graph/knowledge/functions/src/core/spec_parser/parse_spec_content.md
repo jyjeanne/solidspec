@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: parse_spec_content
-resource: src/core/spec_parser.rs#L65-L78
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/spec_parser.rs#L65-L78
+x-okf-rs-fingerprint: sha256:80e2af277c89d284ed01fb7ef2fbcfa523444610645d24a75775014cdec66c77
+x-okf-rs-body-hash: sha256:e0370b996778a129c92d59b40454ae28cee33f53c05479c0f803003631f46036
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/spec_parser/extract_user_stories
     resolved_by: tree-sitter
@@ -55,6 +58,9 @@ relationships:
   - target: functions/src/core/spec_parser/empty_spec_handled
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/tdd/extract_acceptance_criteria
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -82,3 +88,4 @@ relationships:
 - [multiple_markers_counted](../../../../functions/src/core/spec_parser/multiple_markers_counted.md)
 - [extract_entities](../../../../functions/src/core/spec_parser/extract_entities.md)
 - [empty_spec_handled](../../../../functions/src/core/spec_parser/empty_spec_handled.md)
+- [extract_acceptance_criteria](../../../../functions/src/core/tdd/extract_acceptance_criteria.md)

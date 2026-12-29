@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: wait_with_timeout
-resource: src/agents/invoker.rs#L297-L316
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/agents/invoker.rs#L372-L391
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:05a62b81690dadb4f6228ce5966d98cfaed3ff088c37b90884653f4c0ad98cf9
+x-okf-rs-body-hash: sha256:0de98d86b5c016085d088958af81539709d031e82a9ac9a771434b20c8faa3fd
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/agents/invoker/run_agent_cli
     resolved_by: tree-sitter

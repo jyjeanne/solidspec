@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: registry
-resource: src/agents/registry.rs#L1-L1331
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L1-L1331
+x-okf-rs-fingerprint: sha256:2a5150cf519d8928b600ae0b61e6428c305a06be92f29491132f1ff7eb6116a0
+x-okf-rs-body-hash: sha256:69834b6ab4e26afa475f178deb9095f911d15de259e299d72feea73888bf6f0c
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter

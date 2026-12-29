@@ -114,3 +114,48 @@ fn change_archive_merges_deltas_and_moves_to_archive() {
     let updated_spec = std::fs::read_to_string(feature_dir.join("spec.md")).unwrap();
     assert!(!updated_spec.contains("FR-001"));
 }
+
+#[test]
+fn change_archive_stops_on_unknown_requirements_and_keeps_mentioned_ones() {
+    let dir = common::init_project();
+    let root = dir.path();
+    let run = |args: &[&str]| {
+        common::solidspec()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(root)
+            .assert()
+    };
+    run(&["specify", "Cart"]).success();
+    let feature = common::first_feature_dir(root);
+    let spec = "# Spec\n\n- **FR-001**: a\n- **FR-008**: b\n- **FR-012**: c\n";
+    std::fs::write(feature.join("spec.md"), spec).unwrap();
+    run(&["change", "propose", "Drop export", "--feature-id", "001"]).success();
+    let change = feature.join("changes/drop-export");
+    let archive = ["change", "archive", "drop-export", "--feature-id", "001"];
+
+    std::fs::write(
+        change.join("delta-spec.md"),
+        "## Modified Requirements\n\n- **FR-099**: x (was: y)\n\n\
+         ## Removed Requirements\n\n- FR-008 (superseded by FR-012)\n",
+    )
+    .unwrap();
+    run(&archive)
+        .failure()
+        .stderr(predicate::str::contains("FR-099"));
+    assert_eq!(
+        std::fs::read_to_string(feature.join("spec.md")).unwrap(),
+        spec
+    );
+    assert!(change.exists(), "the change must stay open");
+
+    std::fs::write(
+        change.join("delta-spec.md"),
+        "## Removed Requirements\n\n- FR-008 (superseded by FR-012)\n",
+    )
+    .unwrap();
+    run(&archive).success();
+    let merged = std::fs::read_to_string(feature.join("spec.md")).unwrap();
+    assert!(!merged.contains("**FR-008**"), "{merged}");
+    assert!(merged.contains("**FR-001**") && merged.contains("**FR-012**"));
+}

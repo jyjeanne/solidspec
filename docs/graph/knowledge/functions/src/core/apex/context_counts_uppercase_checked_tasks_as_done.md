@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: context_counts_uppercase_checked_tasks_as_done
-resource: src/core/apex.rs#L696-L708
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L693-L705
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:1752007253254e18e714db91a6223fa6a14ec3e3d9f05b1287502adbed9fe6b6
+x-okf-rs-body-hash: sha256:bb11cad28ec8e28c8daff22a49ee0034a0cae68b0cae00bf0e1f37f0f117d3e7
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/write_plan
     resolved_by: tree-sitter

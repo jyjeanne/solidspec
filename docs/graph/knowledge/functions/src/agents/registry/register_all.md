@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: register_all
-resource: src/agents/registry.rs#L604-L650
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L604-L650
+x-okf-rs-fingerprint: sha256:f556f47c689982ce3ba92f636fbed34042e22335c6749fc68fd6e41735449a27
+x-okf-rs-body-hash: sha256:0bbe998e062562b6c690f7c4224c61b669e17ad1a314ac562e8edb4c9dfe5101
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/registry/all_schema_spcx_commands
     resolved_by: tree-sitter

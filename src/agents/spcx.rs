@@ -7,7 +7,7 @@
 //! human-readable `instruction` field (`schemas/*/schema.yaml`) that was
 //! parsed but never consulted by anything (see the `#[allow(dead_code)]` it
 //! used to carry in `artifact_graph.rs`) — this module is that consumer.
-//! Walking the schema's phases in `core::pipeline::phases_for_schema`'s
+//! Walking the schema's phases in `core::pipeline::phases_for_graph`'s
 //! narrative/execution order (the same order `solidspec pipeline` actually
 //! runs them in) and classifying each `Auto` vs `Handoff`
 //! (`core::pipeline::phase_type`) splits it into three segments with no
@@ -29,7 +29,7 @@
 //! that order is only DAG-valid, not narrative — e.g. `spec-driven`'s
 //! `analyze`/`review` artifacts declare `requires: ["spec"]` only (for
 //! DAG-gating/status purposes), so a topological sort is free to place them
-//! before `tasks`/`implement`. `phases_for_schema` is the same
+//! before `tasks`/`implement`. `phases_for_graph` is the same
 //! already-correct source `filter_phases`/`execute_phase` trust for run
 //! order.
 
@@ -57,7 +57,7 @@ fn cli_command_for(artifact_id: &str) -> &str {
     }
 }
 
-/// Inverse of `cli_command_for`: map a `phases_for_schema` phase name back
+/// Inverse of `cli_command_for`: map a `phases_for_graph` phase name back
 /// to its schema artifact-graph id (mirrors
 /// `core::pipeline::schema_artifact_id`, which is private to that module).
 fn artifact_id_for_phase(phase: &str) -> &str {
@@ -111,12 +111,9 @@ pub fn generate_bodies(schema: &WorkflowSchema) -> Result<SpcxBodies> {
     let mut finalise_phases: Vec<&ArtifactNode> = Vec::new();
     let mut seen_handoff = false;
     let mut seen_post_handoff = false;
-    for phase in pipeline::phases_for_schema(&schema_name) {
+    for phase in pipeline::phases_for_graph(&graph) {
         let artifact_id = artifact_id_for_phase(phase);
         let Some(node) = graph.get(artifact_id) else {
-            // A phase this schema doesn't actually declare an artifact for
-            // (shouldn't happen for any built-in schema, but a project-local
-            // override could omit one) — skip rather than fail generation.
             continue;
         };
         let is_handoff = pipeline::phase_type(phase) == PhaseType::Handoff;
@@ -138,7 +135,7 @@ pub fn generate_bodies(schema: &WorkflowSchema) -> Result<SpcxBodies> {
         }
     }
 
-    // `ship` is deliberately excluded from every `phases_for_schema` list
+    // `ship` is deliberately excluded from every `phases_for_graph` list
     // (see `next_step_hint`'s doc comment) but IS a real artifact-graph node
     // with a useful `.instruction` for schemas that declare one — append it
     // to finalise when present instead of silently dropping it.

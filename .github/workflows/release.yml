@@ -17,21 +17,44 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    name: Check version and run tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Check that the tag matches the version in Cargo.toml
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG doesn't match version $version in Cargo.toml"
+            exit 1
+          fi
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test --locked
+
   build:
     name: Build (${{ matrix.target }})
+    needs: verify
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # The binary needs at least the glibc it was built with, so build on
+          # the oldest supported runner, not ubuntu-latest: glibc 2.35 covers
+          # Ubuntu 22.04+ and Debian 12+. See "Check the required glibc" below.
+          - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            archive_ext: tar.gz
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            archive_ext: tar.gz
-          - os: macos-latest
-            target: aarch64-apple-darwin
             archive_ext: tar.gz
           - os: windows-latest
             target: x86_64-pc-windows-msvc
@@ -54,11 +77,24 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: release-${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: release-${{ matrix.target }}-cargo-
+          # Per OS: C objects cached on a newer system would need its glibc.
+          key: release-${{ matrix.os }}-${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: release-${{ matrix.os }}-${{ matrix.target }}-cargo-
 
       - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Check the required glibc
+        if: contains(matrix.target, 'linux-gnu')
+        run: |
+          set -euo pipefail
+          newest_allowed=GLIBC_2.35
+          required="$(grep -aoE 'GLIBC_2\.[0-9]+' "target/${{ matrix.target }}/release/${BIN_NAME}" | sort -Vu | tail -1)"
+          echo "The binary requires $required"
+          if [ "$(printf '%s\n' "$required" "$newest_allowed" | sort -V | tail -1)" != "$newest_allowed" ]; then
+            echo "::error::The binary requires $required, newer than $newest_allowed"
+            exit 1
+          fi
 
       - name: Package (tar.gz)
         if: matrix.archive_ext == 'tar.gz'
@@ -84,14 +120,25 @@ jobs:
           7z a "${staging}.zip" "$staging"
           echo "ASSET=${staging}.zip" >> "$GITHUB_ENV"
 
+      - name: Write the checksum install.sh verifies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum "$ASSET" > "$ASSET.sha256"
+          cat "$ASSET.sha256"
+
       - name: Upload archive as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ASSET }}
-          path: ${{ env.ASSET }}
+          path: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256
 
       - name: Attach to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          files: ${{ env.ASSET }}
+          files: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256

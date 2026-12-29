@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: from_str
-resource: src/core/intent_parser.rs#L41-L48
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/intent_parser.rs#L41-L48
+x-okf-rs-fingerprint: sha256:b34363fd57999b1a91700fa163a36fb5357bc73dff3ed0070d580d8fc1e1cd91
+x-okf-rs-body-hash: sha256:385210162b5e30c1da9e103274bf8f5530062aa2fb9f57c39a3156551716d2bf
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/IntentStatus/as_str
     resolved_by: tree-sitter
@@ -23,6 +26,12 @@ relationships:
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/core/intent_parser/extract_status
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/intent_parser/status_from_str_variants
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/intent_parser/status_as_str_roundtrip
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/core/schema/WorkflowSchema/parse
@@ -78,6 +87,8 @@ relationships:
 - [round_trip_serialize_deserialize](../../../../../functions/src/config/round_trip_serialize_deserialize.md)
 - [load](../../../../../functions/src/core/change/ChangeMetadata/load.md)
 - [extract_status](../../../../../functions/src/core/intent_parser/extract_status.md)
+- [status_from_str_variants](../../../../../functions/src/core/intent_parser/status_from_str_variants.md)
+- [status_as_str_roundtrip](../../../../../functions/src/core/intent_parser/status_as_str_roundtrip.md)
 - [parse](../../../../../functions/src/core/schema/WorkflowSchema/parse.md)
 - [merge_settings](../../../../../functions/src/core/vscode/merge_settings.md)
 - [merge_into_empty_creates_file](../../../../../functions/src/core/vscode/merge_into_empty_creates_file.md)

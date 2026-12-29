@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: disable
-resource: src/extensions/registry.rs#L101-L108
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/extensions/registry.rs#L101-L108
+x-okf-rs-fingerprint: sha256:f414e0f87e2bb38350d060db6644191c5961b0bccbaf01f8b15132bfc9948f6a
+x-okf-rs-body-hash: sha256:fd06f17b8b45034e1ef9226a40642cb92af22828572748c6dd7001a43abf955e
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/extensions/manager/disable_extension
     resolved_by: tree-sitter

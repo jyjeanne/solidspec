@@ -1,10 +1,15 @@
 ---
 type: Rust Function
 title: write
-resource: src/core/artifact_graph.rs#L900-L905
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L1026-L1031
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:02fa10ea47e70dba160e065a869b89690e3a54286e22d2dfde009368b5bb8f27
+x-okf-rs-body-hash: sha256:d96ae0a76aaf68bafb940ab944d5bf1f48be3decdbb4d29f01fa8467808ecd97
 ---
 
 # Signature

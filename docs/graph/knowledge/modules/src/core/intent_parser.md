@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: intent_parser
-resource: src/core/intent_parser.rs#L1-L326
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/intent_parser.rs#L1-L326
+x-okf-rs-fingerprint: sha256:48ce77844665d766d796a24542bc01b7a90ef4f32c837bf67ddcc62134df64ae
+x-okf-rs-body-hash: sha256:024a84f58ff9a6e9b011e089b0225e969f31a79f27f2014e43e6209e03999a28
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

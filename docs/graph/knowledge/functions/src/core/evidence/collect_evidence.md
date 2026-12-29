@@ -1,12 +1,18 @@
 ---
 type: Rust Function
 title: collect_evidence
-resource: src/core/evidence.rs#L35-L142
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/evidence.rs#L35-L137
+x-okf-rs-fingerprint: sha256:b657c1ad89b4e93604c6ffd37662e2dcb69a4a89f569acd7afbc840bbf36ef3b
+x-okf-rs-body-hash: sha256:adf5d8f055660abdfe20728c35ad5545d68199e353ddc4681bffd1e0a9e2b6d2
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/parse_intent
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/test_generator/is_test_file
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/core/intent_parser/IntentStatus/as_str
@@ -43,6 +49,7 @@ relationships:
 # Calls
 
 - [parse_intent](../../../../functions/src/core/intent_parser/parse_intent.md)
+- [is_test_file](../../../../functions/src/core/test_generator/is_test_file.md)
 - [as_str](../../../../functions/src/core/intent_parser/IntentStatus/as_str.md)
 
 # Called by

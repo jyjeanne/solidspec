@@ -167,14 +167,13 @@ pub fn analyze_feature(feature_dir: &Path, project_root: &Path) -> Result<Analys
     let mut structural_cross_check_result = None;
     if has_tasks {
         let tasks_content = std::fs::read_to_string(&tasks_path)?;
-        let task_count = tasks_content.matches("- [ ] T").count()
-            + tasks_content.matches("- [X] T").count()
-            + tasks_content.matches("- [x] T").count();
+        let (pending, done) = super::task_generator::count_tasks(&tasks_content);
+        let task_count = pending + done;
         if task_count == 0 {
             all_findings.push(Finding {
                 severity: Severity::Medium,
                 message: "tasks.md contains no tasks".into(),
-                remediation: "Run 'solidspec tasks' to regenerate.".into(),
+                remediation: "Run 'solidspec tasks --force' to regenerate.".into(),
             });
         }
 
@@ -454,13 +453,7 @@ pub fn compute_drift(feature_dir: &Path) -> Option<IntentDrift> {
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| {
-            e.path().extension().and_then(|x| x.to_str()) == Some("md")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("ts")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("py")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("rs")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("go")
-        })
+        .filter(|e| super::test_generator::is_test_file(&e.path()))
         .filter_map(|e| std::fs::read_to_string(e.path()).ok())
         .collect();
 

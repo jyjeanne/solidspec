@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: register_commands
-resource: src/agents/registry.rs#L135-L147
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L135-L147
+x-okf-rs-fingerprint: sha256:705aa35d05d7be1acd5aa10d5c6be4cdbe5823c15318ed02c47967a146f3a70e
+x-okf-rs-body-hash: sha256:91021ac4af9799a05593d90b4fb1f2347ccc491b831a70fba4136e654a704b45
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/registry/command_body
     resolved_by: tree-sitter

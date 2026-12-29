@@ -1,12 +1,18 @@
 ---
 type: Rust Function
 title: fire_hooks
-resource: src/extensions/hooks.rs#L7-L80
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/extensions/hooks.rs#L7-L81
+x-okf-rs-fingerprint: sha256:891f690fa14aa819f26b8eadeb60842147acae7b3f3ffb3d5c31b95d9ad0bca1
+x-okf-rs-body-hash: sha256:e8f85ca7dd339e496c370d45f9ad9256fe2abbd3932d3fb7ba5fbf7cd6732266
+x-okf-rs-relationships:
   calls:
   - target: functions/src/extensions/registry/ExtensionRegistry/enabled_hooks
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/cli/ux/Step/display
     resolved_by: tree-sitter
     confidence: exact
   called_by:
@@ -34,6 +40,7 @@ relationships:
 # Calls
 
 - [enabled_hooks](../../../../functions/src/extensions/registry/ExtensionRegistry/enabled_hooks.md)
+- [display](../../../../functions/src/cli/ux/Step/display.md)
 
 # Called by
 

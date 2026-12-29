@@ -316,6 +316,20 @@ impl RootConfig {
         std::fs::write(path, content)?;
         Ok(())
     }
+
+    /// Change only `[pipeline].schema` in an existing `solidspec.toml`,
+    /// keeping comments, formatting, and keys this version doesn't know.
+    pub fn set_schema(path: &Path, schema: &str) -> Result<()> {
+        let content = std::fs::read_to_string(path)?;
+        let mut doc: toml_edit::DocumentMut = content
+            .parse()
+            .with_context(|| format!("Invalid TOML in {}", path.display()))?;
+        // Without this, indexing a missing section would create it inline.
+        doc.entry("pipeline").or_insert_with(toml_edit::table);
+        doc["pipeline"]["schema"] = toml_edit::value(schema);
+        std::fs::write(path, doc.to_string())?;
+        Ok(())
+    }
 }
 
 /// Project-internal config from `.solidspec/config.toml`
@@ -395,6 +409,18 @@ pub fn project_default_schema(start: &Path) -> String {
 mod tests {
     use super::*;
     use tempfile::TempDir;
+
+    #[test]
+    fn set_schema_adds_a_missing_pipeline_section_as_a_table() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("solidspec.toml");
+        std::fs::write(&path, "# notes\n[project]\nname = \"x\"\n").unwrap();
+        RootConfig::set_schema(&path, "minimal").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "# notes\n[project]\nname = \"x\"\n\n[pipeline]\nschema = \"minimal\"\n"
+        );
+    }
 
     #[test]
     fn new_config_has_correct_defaults() {

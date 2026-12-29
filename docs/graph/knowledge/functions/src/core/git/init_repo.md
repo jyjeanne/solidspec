@@ -1,14 +1,13 @@
 ---
 type: Rust Function
 title: init_repo
-resource: src/core/git.rs#L12-L37
 generated:
-  by: okf-rs/0.7.0
-relationships:
-  calls:
-  - target: functions/src/cli/security_review/init
-    resolved_by: tree-sitter
-    confidence: exact
+  by: okf-rs/0.9.0
+  at: "2026-07-05T10:00:58Z"
+x-okf-rs-source: src/core/git.rs#L12-L37
+x-okf-rs-fingerprint: sha256:08386c9e06f2f80b430979dcef5bbc798c7527beba925764f119a54d8675bab0
+x-okf-rs-body-hash: sha256:cc4a462cbbf370c52185a7a8346177a8ddd963ba58ff749c4d2ce292568229c0
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/init/run
     resolved_by: tree-sitter
@@ -27,10 +26,6 @@ relationships:
 # Signature
 
 `pub fn init_repo(path: &Path) -> Result<()>`
-
-# Calls
-
-- [init](../../../../functions/src/cli/security_review/init.md)
 
 # Called by
 

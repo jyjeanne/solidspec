@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: fan_out
-resource: src/core/fan_out.rs#L1-L1414
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/fan_out.rs#L1-L1442
+x-okf-rs-fingerprint: sha256:a71a82d3efdbf35add620857afde1f36f1afa99bf8fc678df593e0ff55beca0e
+x-okf-rs-body-hash: sha256:3ce5760ac819cf0e9968c4a724e40ae7d328a1eb80b0af50aa832ecf4ac10c3c
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter
@@ -64,7 +67,6 @@ relationships:
 - [lane_config](../../../functions/src/core/fan_out/lane_config.md)
 - [build_lanes](../../../functions/src/core/fan_out/build_lanes.md)
 - [extract_score](../../../functions/src/core/fan_out/extract_score.md)
-- [derive_score_from_keywords](../../../functions/src/core/fan_out/derive_score_from_keywords.md)
 - [parse_findings_from_output](../../../functions/src/core/fan_out/parse_findings_from_output.md)
 - [parse_severity](../../../functions/src/core/fan_out/parse_severity.md)
 - [run_lane_with_agent](../../../functions/src/core/fan_out/run_lane_with_agent.md)
@@ -89,9 +91,9 @@ relationships:
 - [extract_score_takes_last_score_line](../../../functions/src/core/fan_out/extract_score_takes_last_score_line.md)
 - [extract_score_clamps_over_100](../../../functions/src/core/fan_out/extract_score_clamps_over_100.md)
 - [extract_score_score_100_is_not_clamped](../../../functions/src/core/fan_out/extract_score_score_100_is_not_clamped.md)
-- [extract_score_no_keywords_returns_100](../../../functions/src/core/fan_out/extract_score_no_keywords_returns_100.md)
-- [extract_score_fallback_two_high_findings_scores_90](../../../functions/src/core/fan_out/extract_score_fallback_two_high_findings_scores_90.md)
-- [extract_score_fallback_mixed_penalties](../../../functions/src/core/fan_out/extract_score_fallback_mixed_penalties.md)
+- [extract_score_is_none_without_a_score_line](../../../functions/src/core/fan_out/extract_score_is_none_without_a_score_line.md)
+- [markdown_around_labels_does_not_hide_a_finding](../../../functions/src/core/fan_out/markdown_around_labels_does_not_hide_a_finding.md)
+- [a_finding_without_a_description_is_kept_but_the_prompt_line_is_not](../../../functions/src/core/fan_out/a_finding_without_a_description_is_kept_but_the_prompt_line_is_not.md)
 - [parse_findings_extracts_two_findings](../../../functions/src/core/fan_out/parse_findings_extracts_two_findings.md)
 - [parse_findings_empty_output_returns_empty](../../../functions/src/core/fan_out/parse_findings_empty_output_returns_empty.md)
 - [parse_findings_unknown_severity_skips_block](../../../functions/src/core/fan_out/parse_findings_unknown_severity_skips_block.md)

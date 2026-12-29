@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: spcx
-resource: src/agents/spcx.rs#L1-L377
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/agents/spcx.rs#L1-L374
+x-okf-rs-fingerprint: sha256:45dc2c3055cdbf1025c1dd06b23bcfc0982c2af1fdf5bb22da17f7af12a519ce
+x-okf-rs-body-hash: sha256:06f0bb5f9f3a805a4f08be27378d347a1b23a68832e63e5a20633de9b13a5b0d
+x-okf-rs-relationships:
   imports:
   - target: external/anyhow-result
     resolved_by: tree-sitter

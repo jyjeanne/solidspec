@@ -1,10 +1,15 @@
 ---
 type: Rust Function
 title: write_intent
-resource: src/core/evidence.rs#L224-L226
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/evidence.rs#L219-L221
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:6e7b79dc7cb197315cee6057d0631c74bdf12eea16f76299a10cd104172e6c5f
+x-okf-rs-body-hash: sha256:e379955be957706643f0808a576e6cb4f482a58a1eb24cf3352a382f96db82a7
 ---
 
 # Signature

@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use super::task_generator::{is_completed_task, is_pending_task};
 use anyhow::{Context, Result};
 
 // ── Embedded APEX skill files ─────────────────────────────────────────────────
@@ -148,8 +149,8 @@ const MAX_CONTEXT_BYTES: usize = 16 * 1024; // 16 KB hard cap
 /// Build the SolidSpec-enriched context string from feature artifacts.
 ///
 /// Extracts:
-/// - Lines under `## Functional Requirements` (until next `##`) from spec.md
-/// - Lines under `## User Scenarios` (until next `##`) from spec.md
+/// - The `Functional Requirements` section of spec.md
+/// - The `User Scenarios` section of spec.md
 /// - First 60 lines of plan.md
 /// - All `- [ ] T\d+` lines from tasks.md (pending tasks)
 ///
@@ -165,8 +166,8 @@ pub fn build_solidspec_context(feature_dir: &Path, feature_id: &str) -> Result<S
         let content = std::fs::read_to_string(&spec_path)
             .with_context(|| format!("reading {}", spec_path.display()))?;
         (
-            extract_section(&content, "## Functional Requirements"),
-            extract_section(&content, "## User Scenarios"),
+            extract_section(&content, "Functional Requirements"),
+            extract_section(&content, "User Scenarios"),
         )
     } else {
         (
@@ -248,26 +249,29 @@ pub fn build_solidspec_context(feature_dir: &Path, feature_id: &str) -> Result<S
     Ok(context)
 }
 
-/// Extract lines under a markdown heading until the next `##`-level heading.
+/// Extract lines under a markdown heading, up to the next heading of the same
+/// or a higher level. `heading` is matched by its text, whatever its level:
+/// the spec template has `### Functional Requirements` under `## Requirements`.
 /// Returns the section body (not including the heading line itself).
 /// Returns a `[not found]` message when the heading is absent.
 fn extract_section(content: &str, heading: &str) -> String {
-    let mut in_section = false;
+    let title = heading.trim_start_matches('#').trim();
+    let mut section_level = None;
     let mut lines: Vec<&str> = Vec::new();
 
     for line in content.lines() {
-        if line.trim_start().starts_with(heading) {
-            in_section = true;
-            continue;
-        }
-        if in_section {
-            // Stop at the next `##`-level (or higher) heading
-            if line.starts_with("## ") || line.starts_with("# ") {
-                break;
+        let level = line.chars().take_while(|c| *c == '#').count();
+        let is_heading = level > 0 && line[level..].starts_with(' ');
+        match section_level {
+            None if is_heading && line[level..].trim_start().starts_with(title) => {
+                section_level = Some(level);
             }
-            lines.push(line);
+            None => {}
+            Some(section) if is_heading && level <= section => break,
+            Some(_) => lines.push(line),
         }
     }
+    let in_section = section_level.is_some();
 
     if lines.is_empty() {
         if in_section {
@@ -288,28 +292,6 @@ fn extract_section(content: &str, heading: &str) -> String {
             .map(|i| i + 1)
             .unwrap_or(0);
         trimmed[..end].join("\n")
-    }
-}
-
-fn is_pending_task(line: &str) -> bool {
-    // Matches `- [ ] T` followed by one or more digits
-    let s = line.trim_start();
-    if let Some(rest) = s.strip_prefix("- [ ] T") {
-        rest.starts_with(|c: char| c.is_ascii_digit())
-    } else {
-        false
-    }
-}
-
-fn is_completed_task(line: &str) -> bool {
-    let s = line.trim_start();
-    if let Some(rest) = s
-        .strip_prefix("- [x] T")
-        .or_else(|| s.strip_prefix("- [X] T"))
-    {
-        rest.starts_with(|c: char| c.is_ascii_digit())
-    } else {
-        false
     }
 }
 
@@ -448,6 +430,21 @@ mod tests {
     use tempfile::TempDir;
 
     // ── extract_skill ──────────────────────────────────────────────────────────
+
+    #[test]
+    fn context_includes_the_requirements_of_the_spec_template() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let spec = crate::templates::embedded::SPEC_TEMPLATE;
+        std::fs::write(dir.path().join("spec.md"), spec).unwrap();
+        let context = build_solidspec_context(dir.path(), "001-x").unwrap();
+        assert!(context.contains("**FR-001**: System MUST"), "{context}");
+        assert!(context.contains("**Given**"), "{context}");
+        assert!(!context.contains("not found in spec.md"), "{context}");
+        assert!(
+            !context.contains("Key Entities"),
+            "the section must stop at the next heading of its level"
+        );
+    }
 
     #[test]
     fn extract_skill_creates_all_directories() {

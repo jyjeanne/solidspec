@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: manager
-resource: src/extensions/manager.rs#L1-L328
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/extensions/manager.rs#L1-L328
+x-okf-rs-fingerprint: sha256:1db106f9204cab32bc4d71a5102c141ea916e0b4f6240f38ab4edfceb4155a6d
+x-okf-rs-body-hash: sha256:4b53c2af7e5b723930647f9bb0fbb03f95be19627976278437cc66b3c3d2e87c
+x-okf-rs-relationships:
   imports:
   - target: external/std-collections-hashmap
     resolved_by: tree-sitter

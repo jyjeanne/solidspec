@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: evidence
-resource: src/cli/evidence.rs#L1-L66
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-06-09T16:08:12Z"
+x-okf-rs-source: src/cli/evidence.rs#L1-L66
+x-okf-rs-fingerprint: sha256:13e94abbc2e622dbacfb5a6900a6eea3de4d379ee4b3523da38be8362403007d
+x-okf-rs-body-hash: sha256:9defdde8db5d19852ccebe11da14911f8e50ae9b327b34d58500812d722a1f1f
+x-okf-rs-relationships:
   imports:
   - target: external/anyhow-context-result
     resolved_by: tree-sitter

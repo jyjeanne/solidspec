@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: minimal_spec_with_reqs
-resource: src/core/review/checks.rs#L577-L584
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review/checks.rs#L577-L584
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:6fbb34544d5bdc41012ba3504833b227fcdb9cdca5ab5c68cbec5a8ddc1cddc6
+x-okf-rs-body-hash: sha256:619ab4ba71755e196310c890301a25aae8e582344e4be345c43e4a72c47baf04
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/spec_parser/parse_spec_content
     resolved_by: tree-sitter

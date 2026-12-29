@@ -111,6 +111,9 @@ fn okf_extension_hook_is_a_harmless_no_op_when_init_already_generated_natively()
         // codebase by the second run — so the assertion here is just that
         // `init` succeeds, not that the bundle is absent.
         .env("PATH", "/usr/bin:/bin")
+        // On Windows there is no `sh` on that PATH either: the hook used to
+        // open an "Open with" dialog and hang.
+        .timeout(std::time::Duration::from_secs(60))
         .assert()
         .success();
 

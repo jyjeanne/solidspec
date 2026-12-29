@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: pipeline
-resource: src/cli/pipeline.rs#L1-L601
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/cli/pipeline.rs#L1-L690
+x-okf-rs-fingerprint: sha256:c183eba49cec542b2efb7164bc7ab992ea29cc250b301c6689e0472efd983c31
+x-okf-rs-body-hash: sha256:366dcd5df38c232a15b5e0ae14cd52af75149181de6f09f776524066ed05643e
+x-okf-rs-relationships:
   imports:
   - target: external/std-io-write
     resolved_by: tree-sitter
@@ -33,6 +36,9 @@ relationships:
 # Contains
 
 - [run](../../../functions/src/cli/pipeline/run.md)
+- [AgentFailed](../../../classes/src/cli/pipeline/AgentFailed.md)
+- [should_retry_agent](../../../functions/src/cli/pipeline/should_retry_agent.md)
+- [retry_agent_phase](../../../functions/src/cli/pipeline/retry_agent_phase.md)
 - [AgentMode](../../../classes/src/cli/pipeline/AgentMode.md)
 - [check_agent_availability](../../../functions/src/cli/pipeline/check_agent_availability.md)
 - [refresh_knowledge_graph](../../../functions/src/cli/pipeline/refresh_knowledge_graph.md)

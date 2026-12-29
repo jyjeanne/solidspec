@@ -1375,7 +1375,8 @@ fn full_tdd_workflow_scaffold_is_consistent() {
         "refactor report must mention interface preservation"
     );
 
-    // Status shows tdd-tests NOT done (tests/ is empty scaffold) but tdd-refactor IS done
+    // Status shows tdd-tests NOT done (tests/ is empty scaffold), nor is
+    // tdd-refactor: its report is still the scaffold.
     let stdout = solidspec()
         .args(["status", "--schema", "tdd-driven"])
         .current_dir(dir.path())
@@ -1391,8 +1392,8 @@ fn full_tdd_workflow_scaffold_is_consistent() {
         .find(|l| l.contains("tdd-refactor"))
         .unwrap_or("");
     assert!(
-        refactor_line.contains("done"),
-        "tdd-refactor must be done after scaffold; got: {refactor_line:?}"
+        !refactor_line.is_empty() && !refactor_line.contains("done"),
+        "tdd-refactor must not be done after scaffold; got: {refactor_line:?}"
     );
 }
 

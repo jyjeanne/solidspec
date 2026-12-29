@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: hooks
-resource: src/extensions/hooks.rs#L1-L138
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/extensions/hooks.rs#L1-L139
+x-okf-rs-fingerprint: sha256:80c926a949feab6032afef0cbf1e3a02126980bb7687e441759de7e308effb80
+x-okf-rs-body-hash: sha256:f91c7ef0718d42da961fd0faae0af080428fa4d220d0e110078f828e6aa38f04
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

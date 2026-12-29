@@ -5,7 +5,7 @@ use crate::core::artifact_graph::ArtifactState;
 use crate::core::{feature, schema, spec_parser, task_generator};
 use crate::extensions;
 
-pub fn run(feature_id: Option<&str>, schema_name: &str) -> Result<()> {
+pub fn run(feature_id: Option<&str>, schema_name: &str, force: bool) -> Result<()> {
     let cwd = std::env::current_dir()?;
     let project_root = config::find_project_root(&cwd)
         .context("Not inside a SolidSpec project. Run 'solidspec init' first.")?;
@@ -18,6 +18,14 @@ pub fn run(feature_id: Option<&str>, schema_name: &str) -> Result<()> {
     // Read spec (required)
     let spec_path = feature_dir.join("spec.md");
     let spec = spec_parser::parse_spec(&spec_path)?;
+
+    let tasks_path = feature_dir.join("tasks.md");
+    if tasks_path.exists() && !force {
+        anyhow::bail!(
+            "specs/{feature_dir_name}/tasks.md already exists.\n  \
+             Fix: edit it directly, or pass --force to replace it, losing its edits and checked tasks."
+        );
+    }
 
     // Read plan (required)
     let plan_path = feature_dir.join("plan.md");
@@ -54,7 +62,6 @@ pub fn run(feature_id: Option<&str>, schema_name: &str) -> Result<()> {
     let output = task_generator::format_task_list(&task_list, &feature_dir_name, &feature_dir_name);
 
     // Write tasks.md
-    let tasks_path = feature_dir.join("tasks.md");
     std::fs::write(&tasks_path, &output)?;
 
     let total_tasks: usize = task_list.phases.iter().map(|p| p.tasks.len()).sum();

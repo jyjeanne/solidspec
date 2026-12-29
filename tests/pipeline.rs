@@ -3,7 +3,7 @@ use predicates::prelude::*;
 use tempfile::TempDir;
 
 mod common;
-use common::first_feature_dir;
+use common::{first_feature_dir, project_with_fake_agent};
 
 fn setup_project(dir: &std::path::Path, init_cmd: &mut Command) {
     init_cmd
@@ -625,4 +625,218 @@ fn pipeline_refreshes_the_knowledge_graph_after_tdd_refactor_too() {
             .join(".solidspec/knowledge/functions/combat/calculate_damage.md")
             .exists()
     );
+}
+
+#[test]
+fn continue_adds_a_missing_intent_to_the_same_feature() {
+    let dir = TempDir::new().unwrap();
+    std::fs::create_dir_all(dir.path().join(".claude")).unwrap();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+            .success();
+    };
+    run(&["init", "--here", "--no-git", "--schema", "intent-driven"]);
+    run(&["specify", "User login"]);
+    run(&["continue", "--no-agent"]);
+
+    let features: Vec<_> = std::fs::read_dir(dir.path().join("specs"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    assert_eq!(features, ["001-user-login"]);
+    assert!(dir.path().join("specs/001-user-login/intent.md").exists());
+}
+
+#[test]
+fn agent_cli_receives_the_whole_multi_line_prompt() {
+    // On Windows, a .cmd shim can't be given multi-line arguments at all.
+    let (dir, path) = project_with_fake_agent(
+        r#"fn main() {
+            let args: Vec<String> = std::env::args().skip(1).collect();
+            std::fs::write("agent-args.txt", args.join("\n<arg>\n")).unwrap();
+        }"#,
+    );
+    Command::cargo_bin("solidspec")
+        .unwrap()
+        .args(["pipeline", "--new", "User login", "--only", "specify"])
+        .arg("--auto")
+        .env("PATH", path)
+        .current_dir(dir.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Agent done"));
+
+    let args = std::fs::read_to_string(dir.path().join("agent-args.txt")).unwrap();
+    assert!(args.starts_with("-p\n<arg>\n"), "{args}");
+    assert!(args.contains("Feature: User login\n"), "{args}");
+    assert!(args.contains("Mandatory Verification Checklist"), "{args}");
+}
+
+#[test]
+fn failed_agent_is_logged_as_failed_and_exits_non_zero() {
+    let (dir, path) = project_with_fake_agent("fn main() { std::process::exit(3) }");
+    Command::cargo_bin("solidspec")
+        .unwrap()
+        .args(["pipeline", "--new", "User login", "--to", "plan", "--auto"])
+        .env("PATH", path)
+        .current_dir(dir.path())
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("specify, plan"));
+
+    let log =
+        std::fs::read_to_string(dir.path().join("specs/001-user-login/pipeline-log.md")).unwrap();
+    assert!(log.contains("| specify | gemini | failed |"), "{log}");
+    assert!(log.contains("| plan | gemini | failed |"), "{log}");
+}
+
+#[test]
+fn tasks_refuses_to_replace_an_existing_file_without_force() {
+    let dir = common::init_project();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+    };
+    run(&["specify", "Cart"]).success();
+    run(&["plan", "001"]).success();
+    run(&["tasks", "001"]).success();
+    let tasks = first_feature_dir(dir.path()).join("tasks.md");
+    let progress = std::fs::read_to_string(&tasks)
+        .unwrap()
+        .replace("- [ ]", "- [x]");
+    std::fs::write(&tasks, &progress).unwrap();
+
+    run(&["tasks", "001"])
+        .failure()
+        .stderr(predicate::str::contains("--force"));
+    assert_eq!(std::fs::read_to_string(&tasks).unwrap(), progress);
+
+    run(&["tasks", "001", "--force"]).success();
+    assert!(!std::fs::read_to_string(&tasks).unwrap().contains("- [x]"));
+}
+
+#[test]
+fn continue_retries_failed_agent_phases_but_not_hand_edited_ones() {
+    let (dir, path) = project_with_fake_agent(
+        r#"use std::io::Write;
+        fn main() {
+            if std::path::Path::new("agent-down").exists() { std::process::exit(3) }
+            let mut log = std::fs::OpenOptions::new().create(true).append(true)
+                .open("calls.txt").unwrap();
+            writeln!(log, "call").unwrap();
+        }"#,
+    );
+    let root = dir.path();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env("PATH", &path)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(root)
+            .assert()
+    };
+    let calls = || {
+        std::fs::read_to_string(root.join("calls.txt"))
+            .unwrap_or_default()
+            .lines()
+            .count()
+    };
+
+    std::fs::write(root.join("agent-down"), "").unwrap();
+    run(&["go", "Cart"]).failure();
+    run(&["continue"])
+        .failure()
+        .stderr(predicate::str::contains("specify, plan, tasks"));
+
+    // The user writes the plan by hand, then the agent works again.
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    let feature = first_feature_dir(root);
+    std::fs::write(feature.join("plan.md"), "# My own plan\n").unwrap();
+    let tasks = std::fs::read_to_string(feature.join("tasks.md")).unwrap();
+    std::fs::remove_file(root.join("agent-down")).unwrap();
+
+    run(&["continue"]).success();
+    assert_eq!(calls(), 2, "specify and tasks only");
+    assert_eq!(
+        std::fs::read_to_string(feature.join("plan.md")).unwrap(),
+        "# My own plan\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(feature.join("tasks.md")).unwrap(),
+        tasks,
+        "a retry must not write a new scaffold"
+    );
+
+    run(&["continue"]).success();
+    assert_eq!(calls(), 2, "nothing left to retry");
+}
+
+#[test]
+fn plan_and_tests_keep_existing_files_without_force() {
+    let dir = common::init_project();
+    let root = dir.path();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(root)
+            .assert()
+    };
+    let read = |path: &std::path::Path| std::fs::read_to_string(path).unwrap();
+    run(&["specify", "Cart"]).success();
+    run(&["plan", "001"]).success();
+    run(&["tests", "001"]).success();
+    let feature = first_feature_dir(root);
+    let test_file = std::fs::read_dir(feature.join("tests"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let agent_file = root.join(".solidspec/AGENT.md");
+    for file in [
+        &feature.join("plan.md"),
+        &feature.join("research.md"),
+        &test_file,
+        &agent_file,
+    ] {
+        std::fs::write(file, "MINE").unwrap();
+    }
+
+    run(&["plan", "001"])
+        .failure()
+        .stderr(predicate::str::contains("--force"));
+    run(&["tests", "001"])
+        .success()
+        .stdout(predicate::str::contains("Kept existing"));
+    assert_eq!(read(&feature.join("plan.md")), "MINE");
+    assert_eq!(read(&feature.join("research.md")), "MINE");
+    assert_eq!(read(&test_file), "MINE");
+
+    // Without plan.md, the pipeline writes it and keeps its other documents.
+    std::fs::remove_file(feature.join("plan.md")).unwrap();
+    run(&["pipeline", "001", "--only", "plan", "--auto", "--no-agent"]).success();
+    assert!(read(&feature.join("plan.md")).contains("# "));
+    assert_eq!(read(&feature.join("research.md")), "MINE");
+
+    // --force replaces generated files, but not others that look alike.
+    let lookalike = feature.join("tests/users.test.txt");
+    std::fs::write(&lookalike, "MINE").unwrap();
+    run(&["plan", "001", "--force"]).success();
+    run(&["tests", "001", "--force"]).success();
+    assert_ne!(read(&feature.join("research.md")), "MINE");
+    assert_ne!(read(&test_file), "MINE");
+    assert_eq!(read(&lookalike), "MINE");
+    assert_eq!(read(&agent_file), "MINE");
 }

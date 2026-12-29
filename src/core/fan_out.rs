@@ -13,13 +13,16 @@ pub use report::format_ship_report;
 
 // ── Regex statics ────────────────────────────────────────────────────────────
 
-/// Matches `SCORE: N` in agent output (1–3 digits).
+/// Matches `SCORE: N` in agent output (1–3 digits), with or without Markdown
+/// emphasis (`**SCORE:** 90`).
 static SCORE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"SCORE:\s*(\d{1,3})").expect("invalid SCORE_RE"));
+    LazyLock::new(|| Regex::new(r"SCORE[*_`\s]*:[*_`\s]*(\d{1,3})").expect("invalid SCORE_RE"));
 
-/// Matches `SEVERITY: LEVEL` in structured agent output.
-static SEVERITY_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"SEVERITY:\s*(CRITICAL|HIGH|MEDIUM|LOW)").expect("invalid SEVERITY_RE")
+/// Matches a `SEVERITY:` / `PROBLEM:` / `FIX:` line, allowing the Markdown
+/// agents tend to add around it: emphasis, list markers, headings, quotes.
+static LABEL_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^[\s>#*_`+\-\[(\d.)|]*(SEVERITY|PROBLEM|FIX)[*_`\s]*:[*_`\s]*(.*)$")
+        .expect("invalid LABEL_RE")
 });
 
 // ── Core types ───────────────────────────────────────────────────────────────
@@ -365,30 +368,16 @@ pub fn build_lanes(
         .collect()
 }
 
-/// Extract a 0–100 score from agent stdout.
+/// Extract the 0–100 score from agent stdout: the last `SCORE: N`, as the
+/// lane prompt asks for.
 ///
-/// Primary: scan for the last `SCORE: N` line (as instructed in the prompt).
-/// Fallback: count `SEVERITY: LEVEL` lines and apply the penalty formula.
-/// Returns 100 when neither is found (no findings reported → clean).
-pub(crate) fn extract_score(stdout: &str) -> u8 {
-    // Take the last SCORE: N match in the entire output.
-    if let Some(caps) = SCORE_RE.captures_iter(stdout).last()
-        && let Ok(n) = caps[1].parse::<u16>()
-    {
-        return n.min(100) as u8;
-    }
-    // Fallback: derive from SEVERITY: keyword frequency.
-    derive_score_from_keywords(stdout)
-}
-
-/// Fallback scorer: counts `SEVERITY: LEVEL` lines and applies penalty formula.
-fn derive_score_from_keywords(output: &str) -> u8 {
-    let penalty: f64 = SEVERITY_RE
-        .captures_iter(output)
-        .filter_map(|caps| parse_severity(&caps[1]))
-        .map(|sev| penalty_weight(&sev))
-        .sum();
-    (100.0_f64 - penalty).max(0.0).round() as u8
+/// `None` when there is none. The reply is then not a finished review (an
+/// empty reply, a login or quota message, a truncated answer), and must never
+/// count as a clean one.
+pub(crate) fn extract_score(stdout: &str) -> Option<u8> {
+    let caps = SCORE_RE.captures_iter(stdout).last()?;
+    let score = caps[1].parse::<u16>().ok()?;
+    Some(score.min(100) as u8)
 }
 
 /// Parse structured `SEVERITY / LOCATION / PROBLEM / FIX` blocks from agent stdout.
@@ -412,36 +401,42 @@ pub(crate) fn parse_findings_from_output(
     let mut current_fix = String::new();
 
     let flush = |sev: Option<Severity>, prob: &str, fix: &str, acc: &mut Vec<FanOutFinding>| {
-        if let Some(severity) = sev
-            && !prob.trim().is_empty()
-        {
+        if let Some(severity) = sev {
+            // Keep a finding without a PROBLEM line: its severity alone can
+            // block the release.
+            let message = match prob.trim() {
+                "" => "(the agent gave no description)",
+                text => text,
+            };
             acc.push(FanOutFinding {
                 lane: lane_id,
                 severity,
-                message: prob.trim().to_string(),
+                message: message.to_string(),
                 remediation: fix.trim().to_string(),
             });
         }
     };
 
     for line in output.lines() {
-        let t = line.trim();
-
-        if let Some(rest) = t.strip_prefix("SEVERITY:") {
-            // Flush the previous block before starting a new one.
-            flush(
-                current_severity.take(),
-                &current_problem,
-                &current_fix,
-                &mut findings,
-            );
-            current_problem.clear();
-            current_fix.clear();
-            current_severity = parse_severity(rest.trim());
-        } else if let Some(rest) = t.strip_prefix("PROBLEM:") {
-            current_problem = rest.trim().to_string();
-        } else if let Some(rest) = t.strip_prefix("FIX:") {
-            current_fix = rest.trim().to_string();
+        let Some(caps) = LABEL_RE.captures(line) else {
+            continue;
+        };
+        let value = caps[2].trim();
+        match &caps[1] {
+            "SEVERITY" => {
+                // Flush the previous block before starting a new one.
+                flush(
+                    current_severity.take(),
+                    &current_problem,
+                    &current_fix,
+                    &mut findings,
+                );
+                current_problem.clear();
+                current_fix.clear();
+                current_severity = parse_severity(value);
+            }
+            "PROBLEM" => current_problem = value.to_string(),
+            _ => current_fix = value.to_string(),
         }
         // LOCATION: is consumed silently — no field in FanOutFinding.
     }
@@ -457,9 +452,17 @@ pub(crate) fn parse_findings_from_output(
     findings
 }
 
-/// Map a severity label string to the `Severity` enum. Returns `None` for unknown labels.
+/// Map the text after `SEVERITY:` to the `Severity` enum, ignoring case and
+/// anything after the level (`HIGH**`, `Critical (CVSS 9.8)`). Returns `None`
+/// for unknown labels, and for the prompt's own `CRITICAL | HIGH | ...` line.
 fn parse_severity(s: &str) -> Option<Severity> {
-    match s {
+    if s.trim_end_matches('|').contains('|') {
+        return None;
+    }
+    let level = s
+        .split(|c: char| !c.is_ascii_alphabetic())
+        .find(|word| !word.is_empty())?;
+    match level.to_ascii_uppercase().as_str() {
         "CRITICAL" => Some(Severity::Critical),
         "HIGH" => Some(Severity::High),
         "MEDIUM" => Some(Severity::Medium),
@@ -490,9 +493,17 @@ pub fn run_lane_with_agent(
         timeout_secs,
     ) {
         InvokeResult::Success { output } => {
-            let score = extract_score(&output);
             let findings = parse_findings_from_output(&output, lane.id);
-            (score, findings, LaneStatus::Done)
+            match extract_score(&output) {
+                Some(score) => (score, findings, LaneStatus::Done),
+                None => (
+                    0,
+                    findings,
+                    LaneStatus::Failed(
+                        "the reply has no 'SCORE: N' line, so it isn't a complete review".into(),
+                    ),
+                ),
+            }
         }
         InvokeResult::NotAvailable { reason } => (0, vec![], LaneStatus::Failed(reason)),
         InvokeResult::Failed { error } if error.contains("timed out") => {
@@ -985,48 +996,65 @@ mod tests {
 
     #[test]
     fn extract_score_parses_score_line() {
-        assert_eq!(extract_score("Some output\nSCORE: 87\n"), 87);
+        assert_eq!(extract_score("Some output\nSCORE: 87\n"), Some(87));
     }
 
     #[test]
     fn extract_score_takes_last_score_line() {
         // If agent writes two SCORE: lines, last one wins.
-        assert_eq!(extract_score("SCORE: 50\nSome more text\nSCORE: 72\n"), 72);
-    }
-
-    #[test]
-    fn extract_score_clamps_over_100() {
-        assert_eq!(extract_score("SCORE: 999"), 100);
-    }
-
-    #[test]
-    fn extract_score_score_100_is_not_clamped() {
-        assert_eq!(extract_score("SCORE: 100"), 100);
-    }
-
-    #[test]
-    fn extract_score_no_keywords_returns_100() {
-        // No SCORE: line and no SEVERITY: keywords → no findings → clean → 100
         assert_eq!(
-            extract_score("Some neutral prose without any keywords."),
-            100
+            extract_score("SCORE: 50\nSome more text\nSCORE: 72\n"),
+            Some(72)
         );
     }
 
     #[test]
-    fn extract_score_fallback_two_high_findings_scores_90() {
-        // No SCORE: line; 2 × SEVERITY: HIGH → 2×5 = 10 penalty → 90
-        let output = "SEVERITY: HIGH\nPROBLEM: Issue 1\nFIX: Fix 1\n\n\
-                      SEVERITY: HIGH\nPROBLEM: Issue 2\nFIX: Fix 2\n";
-        assert_eq!(extract_score(output), 90);
+    fn extract_score_clamps_over_100() {
+        assert_eq!(extract_score("SCORE: 999"), Some(100));
     }
 
     #[test]
-    fn extract_score_fallback_mixed_penalties() {
-        // 1 CRITICAL (10) + 1 MEDIUM (2) = 12 → 88
-        let output = "SEVERITY: CRITICAL\nPROBLEM: Bad thing\nFIX: Fix it\n\n\
-                      SEVERITY: MEDIUM\nPROBLEM: Small thing\nFIX: Tweak it\n";
-        assert_eq!(extract_score(output), 88);
+    fn extract_score_score_100_is_not_clamped() {
+        assert_eq!(extract_score("SCORE: 100"), Some(100));
+    }
+
+    #[test]
+    fn extract_score_is_none_without_a_score_line() {
+        for reply in [
+            "",
+            "Error: quota exceeded, please log in",
+            "SEVERITY: LOW\nPROBLEM: cut off before the sco",
+        ] {
+            assert_eq!(extract_score(reply), None, "{reply:?}");
+        }
+    }
+
+    #[test]
+    fn markdown_around_labels_does_not_hide_a_finding() {
+        for reply in [
+            "**SEVERITY: CRITICAL**\n**PROBLEM:** SQL injection\n**FIX:** Bind it\n**SCORE:** 90",
+            "- **SEVERITY**: Critical\n- **PROBLEM**: SQL injection\n- **FIX**: Bind it\nSCORE: 90",
+            "### 1. SEVERITY: `CRITICAL` (CVSS 9.8)\nPROBLEM: SQL injection\nFIX: Bind it\n**SCORE: 90**",
+        ] {
+            let findings = parse_findings_from_output(reply, "security");
+            assert_eq!(findings.len(), 1, "{reply}");
+            assert_eq!(findings[0].severity, Severity::Critical);
+            assert_eq!(findings[0].message, "SQL injection");
+            assert_eq!(findings[0].remediation, "Bind it");
+            assert_eq!(extract_score(reply), Some(90), "{reply}");
+        }
+    }
+
+    #[test]
+    fn a_finding_without_a_description_is_kept_but_the_prompt_line_is_not() {
+        assert_eq!(
+            parse_findings_from_output("SEVERITY: CRITICAL\nSCORE: 90", "security").len(),
+            1
+        );
+        assert!(
+            parse_findings_from_output("SEVERITY: CRITICAL | HIGH | MEDIUM | LOW", "code")
+                .is_empty()
+        );
     }
 
     // ── parse_findings_from_output ───────────────────────────────────────────

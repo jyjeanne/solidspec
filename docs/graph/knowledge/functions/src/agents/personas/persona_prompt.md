@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: persona_prompt
-resource: src/agents/personas.rs#L166-L179
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/agents/personas.rs#L166-L179
+x-okf-rs-fingerprint: sha256:a8df599f5312a99fbb648aa617110acde560bcd8a4a65313dfc93d0db2b1deac
+x-okf-rs-body-hash: sha256:cf7a3687bab62ea57cb01ce73d523b9c20b7b21c4bba0e2539f1250afb8037f8
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/personas/persona_for_phase
     resolved_by: tree-sitter

@@ -1,15 +1,15 @@
 ---
 type: Rust Function
 title: generate_constitution
-resource: src/cli/init.rs#L244-L262
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/cli/init.rs#L276-L294
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:34408f5652569beaa833e97538dd14a1f11f8818409e8690de65ded990ff154f
+x-okf-rs-body-hash: sha256:b5ebc2e548ef1fd13f33f13d3d1604fac392c25bc783a70f9c88675c538f226f
+x-okf-rs-relationships:
   calls:
-  - target: functions/src/core/task_generator/Task/format
-    resolved_by: tree-sitter
-    confidence: exact
   - target: functions/src/templates/render
     resolved_by: tree-sitter
     confidence: exact
@@ -25,7 +25,6 @@ relationships:
 
 # Calls
 
-- [format](../../../../functions/src/core/task_generator/Task/format.md)
 - [render](../../../../functions/src/templates/render.md)
 
 # Called by

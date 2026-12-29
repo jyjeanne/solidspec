@@ -236,3 +236,134 @@ fn go_and_continue_use_the_projects_stored_default_schema() {
     assert!(feature_dir.join("tasks.md").exists());
     assert!(!feature_dir.join("tests").exists());
 }
+
+#[test]
+fn init_leaves_an_unparseable_mcp_config_untouched() {
+    let original = "{\n  // my servers\n  \"mcpServers\": {\"mine\": {\"command\": \"x\"}}\n}\n";
+    for content in [original, "[]", r#"{"mcpServers": []}"#] {
+        let dir = TempDir::new().unwrap();
+        with_claude_dir(dir.path());
+        std::fs::write(dir.path().join("main.rs"), "fn main() {}\n").unwrap();
+        std::fs::write(dir.path().join(".mcp.json"), content).unwrap();
+
+        solidspec()
+            .args(["init", "--here", "--no-git"])
+            .current_dir(dir.path())
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("left unchanged"));
+
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(".mcp.json")).unwrap(),
+            content
+        );
+    }
+}
+
+#[test]
+fn rerunning_init_preserves_the_existing_config() {
+    let dir = TempDir::new().unwrap();
+    with_claude_dir(dir.path());
+    let config = "# my notes\n[project]\nname = \"mine\"\n\n[pipeline]\nschema = \"tdd-driven\"\nplan = \"gemini\"\n";
+    let config_path = dir.path().join("solidspec.toml");
+    std::fs::write(&config_path, config).unwrap();
+    let internal = dir.path().join(".solidspec/config.toml");
+    std::fs::create_dir_all(internal.parent().unwrap()).unwrap();
+    std::fs::write(&internal, "# custom catalogs\n").unwrap();
+
+    solidspec()
+        .args(["init", "--here", "--no-git"])
+        .current_dir(dir.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("schema: tdd-driven"));
+    assert_eq!(std::fs::read_to_string(&config_path).unwrap(), config);
+    assert_eq!(
+        std::fs::read_to_string(&internal).unwrap(),
+        "# custom catalogs\n"
+    );
+
+    // An explicit --schema changes that one value and nothing else.
+    solidspec()
+        .args(["init", "--here", "--no-git", "--schema", "minimal"])
+        .current_dir(dir.path())
+        .assert()
+        .success();
+    assert_eq!(
+        std::fs::read_to_string(&config_path).unwrap(),
+        config.replace("tdd-driven", "minimal")
+    );
+}
+
+#[test]
+fn init_does_not_replace_a_config_it_cannot_parse() {
+    let dir = TempDir::new().unwrap();
+    with_claude_dir(dir.path());
+    let config_path = dir.path().join("solidspec.toml");
+    std::fs::write(&config_path, "[project\nname = ").unwrap();
+
+    solidspec()
+        .args(["init", "--here", "--no-git"])
+        .current_dir(dir.path())
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("Invalid TOML"));
+    assert_eq!(
+        std::fs::read_to_string(&config_path).unwrap(),
+        "[project\nname = "
+    );
+}
+
+#[test]
+fn a_custom_schema_works_from_init_to_the_pipeline() {
+    let dir = TempDir::new().unwrap();
+    with_claude_dir(dir.path());
+    // Copied from minimal, with its `name:` left unchanged.
+    let workflow = dir.path().join(".solidspec/workflows/my-flow");
+    std::fs::create_dir_all(&workflow).unwrap();
+    std::fs::copy(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schemas/minimal/schema.yaml"),
+        workflow.join("schema.yaml"),
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        solidspec()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+    };
+
+    run(&["init", "--here", "--no-git", "--schema", "my-flow"]).success();
+    let new = dir.path().join(".claude/commands/spcx/my-flow/new.md");
+    let new = std::fs::read_to_string(new).unwrap();
+    assert!(new.contains("--to tasks --schema my-flow"), "{new}");
+    assert!(new.contains("/spcx:my-flow:apply"), "{new}");
+
+    // Only the four phases the schema declares.
+    run(&["go", "Cart", "--no-agent"])
+        .success()
+        .stdout(predicate::str::contains("Phase 4/4: implement"));
+    let feature = common::first_feature_dir(dir.path());
+    assert!(feature.join("tasks.md").exists());
+    assert!(!feature.join("tests").exists());
+    assert!(!feature.join("review-report.md").exists());
+
+    for args in [
+        &["status", "--schema", "my-flwo"][..],
+        &[
+            "pipeline",
+            "001",
+            "--auto",
+            "--no-agent",
+            "--schema",
+            "my-flwo",
+        ],
+        &["init", "--here", "--no-git", "--schema", "my-flwo"],
+    ] {
+        run(args)
+            .failure()
+            .stderr(predicate::str::contains("Unknown schema 'my-flwo'"))
+            .stderr(predicate::str::contains("my-flow"));
+    }
+}

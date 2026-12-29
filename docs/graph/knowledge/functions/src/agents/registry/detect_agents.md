@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: detect_agents
-resource: src/agents/registry.rs#L114-L132
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L114-L132
+x-okf-rs-fingerprint: sha256:d7b4b62daa5cb87f21995812fbcea0075d04b2774394333065da607b73a9a6cd
+x-okf-rs-body-hash: sha256:0860241d660ca9a068a4971ed6bc278fc17cc1a95bd50eb9d7b84e14a28b6ab4
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/registry/find_binary
     resolved_by: tree-sitter

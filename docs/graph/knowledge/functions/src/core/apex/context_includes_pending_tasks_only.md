@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: context_includes_pending_tasks_only
-resource: src/core/apex.rs#L603-L616
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L600-L613
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:d0edffe1aa4d874607ab8a476259077f0e4ff2aba4624e86b65f87e24fa74dc8
+x-okf-rs-body-hash: sha256:8f46fd23341480cd1f821eebe8ddb5f2037dde524e032e7de482ad408a99d674
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/write_plan
     resolved_by: tree-sitter

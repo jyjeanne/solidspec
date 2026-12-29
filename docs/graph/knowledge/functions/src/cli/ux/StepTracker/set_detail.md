@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: set_detail
-resource: src/cli/ux.rs#L77-L81
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/cli/ux.rs#L77-L81
+x-okf-rs-fingerprint: sha256:11576e4a2acfaf377b49b47f531f0094c79e2fbec39f96db2e9455261f633806
+x-okf-rs-body-hash: sha256:10c112689e5cc801f65e50959ddb39a7a066973be683be78ea8f23126180b148
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/ux/step_tracker_add_and_update
     resolved_by: tree-sitter

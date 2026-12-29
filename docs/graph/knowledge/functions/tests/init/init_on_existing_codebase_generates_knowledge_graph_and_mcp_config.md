@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: init_on_existing_codebase_generates_knowledge_graph_and_mcp_config
-resource: tests/init.rs#L151-L181
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: tests/init.rs#L151-L181
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:d91d49a0665aee4f8cd1ee3ecf2e90a98e83a84b1d41dd59a17035336d57382b
+x-okf-rs-body-hash: sha256:cb4acae60512e873606358770198f4c3d0acf3255c34fc858f6bbdba15626a27
+x-okf-rs-relationships:
   calls:
   - target: functions/tests/init/with_claude_dir
     resolved_by: tree-sitter

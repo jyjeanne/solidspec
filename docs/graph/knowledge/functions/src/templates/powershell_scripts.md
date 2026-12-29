@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: powershell_scripts
-resource: src/templates/mod.rs#L65-L73
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-29T09:36:45Z"
+x-okf-rs-source: src/templates/mod.rs#L65-L73
+x-okf-rs-fingerprint: sha256:1874a809bcb0565b498b659dcf535cfabcdc5308e9a76e5a65f219c295cbf446
+x-okf-rs-body-hash: sha256:9f1af9e0dd4d7aef98a3814721b9c9481fba6f7ecb4bf7f3f2f3fd3bbadea0bb
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/templates/copy_embedded_scripts
     resolved_by: tree-sitter

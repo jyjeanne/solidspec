@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: preflight_review
-resource: src/core/review.rs#L95-L212
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review.rs#L95-L212
+x-okf-rs-fingerprint: sha256:d90b61dd417f56d6ec952684cbf068403992860179a11aac2e007737fa5495d0
+x-okf-rs-body-hash: sha256:d71318e443ac23260ea66055ee9e790d08c950846e2984eae9ce88b3a8de0d07
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/spec_parser/parse_spec
     resolved_by: tree-sitter
@@ -70,6 +73,9 @@ relationships:
   - target: functions/src/core/review/no_issues_message_suppressed_when_ia_has_findings
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/review/missing_spec_returns_error
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -102,3 +108,4 @@ relationships:
 - [format_report_contains_intent_alignment_section](../../../../functions/src/core/review/format_report_contains_intent_alignment_section.md)
 - [intent_alignment_section_shows_traced_when_all_good](../../../../functions/src/core/review/intent_alignment_section_shows_traced_when_all_good.md)
 - [no_issues_message_suppressed_when_ia_has_findings](../../../../functions/src/core/review/no_issues_message_suppressed_when_ia_has_findings.md)
+- [missing_spec_returns_error](../../../../functions/src/core/review/missing_spec_returns_error.md)

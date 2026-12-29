@@ -1,15 +1,18 @@
 ---
 type: Rust Function
 title: generate_bodies
-resource: src/agents/spcx.rs#L101-L155
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/agents/spcx.rs#L101-L152
+x-okf-rs-fingerprint: sha256:7fabdd5c03744dcde32e6fb687aba1b1d425556ed33a52d8d9f51445501f71fd
+x-okf-rs-body-hash: sha256:c07237ef51d3cdfba22645effd936dc05ce68eddf9ff7c0d9a60852267c310cb
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/schema/WorkflowSchema/into_graph
     resolved_by: tree-sitter
     confidence: exact
-  - target: functions/src/core/pipeline/phases_for_schema
+  - target: functions/src/core/pipeline/phases_for_graph
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/agents/spcx/artifact_id_for_phase
@@ -76,7 +79,7 @@ relationships:
 # Calls
 
 - [into_graph](../../../../functions/src/core/schema/WorkflowSchema/into_graph.md)
-- [phases_for_schema](../../../../functions/src/core/pipeline/phases_for_schema.md)
+- [phases_for_graph](../../../../functions/src/core/pipeline/phases_for_graph.md)
 - [artifact_id_for_phase](../../../../functions/src/agents/spcx/artifact_id_for_phase.md)
 - [phase_type](../../../../functions/src/core/pipeline/phase_type.md)
 - [schema_short_name](../../../../functions/src/agents/spcx/schema_short_name.md)

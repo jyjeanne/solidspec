@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: render_toml
-resource: src/agents/formats.rs#L29-L31
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T20:02:30Z"
+x-okf-rs-source: src/agents/formats.rs#L29-L31
+x-okf-rs-fingerprint: sha256:e307aca2c288cee3e528486b3eafb7b53789993fd6124eb995fc60778fa7aab3
+x-okf-rs-body-hash: sha256:8c390a5e75fd6d22f8322e15a3c0ed4a9bdb6d1d4204b6ee9d2be41f78fe9092
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/agents/formats/render_command
     resolved_by: tree-sitter

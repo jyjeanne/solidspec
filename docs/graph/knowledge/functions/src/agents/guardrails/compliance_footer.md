@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: compliance_footer
-resource: src/agents/guardrails.rs#L42-L44
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/agents/guardrails.rs#L42-L44
+x-okf-rs-fingerprint: sha256:e7a3259aee2d93813ccf42b2b605a75ae60259ad0160bf33f36df3ba1b78b4ed
+x-okf-rs-body-hash: sha256:75f149a551542f4a23080ae89484148f38d19c3f70d21ce5830eacf33c39603a
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/agents/guardrails/compliance_footer_contains_both_sections
     resolved_by: tree-sitter

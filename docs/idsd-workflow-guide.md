@@ -119,10 +119,10 @@ Then change the status to `active`:
 ### Step 1 — Generate the specification
 
 ```bash
-solidspec specify "Task manager with CRUD and local persistence"
+solidspec pipeline 001 --only specify --schema intent-driven --no-agent
 ```
 
-This scaffolds `spec.md` with placeholder user stories and requirements. Because the schema is `spec-driven` by default, pass `--schema intent-driven` to use the IDSD spec template which includes an **Intent Reference** header linking `spec.md` back to `INT-001`.
+This adds `spec.md` to feature 001, with placeholder user stories and requirements. The IDSD spec template includes an **Intent Reference** header linking `spec.md` back to `INT-001`. (`solidspec specify "..."` would start a new feature instead. `--schema` isn't needed in a project initialized with `solidspec init --schema intent-driven`.)
 
 Or run the full pipeline (recommended):
 

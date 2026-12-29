@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 
 use crate::agents::registry;
 use crate::config::{InitOptions, ProjectInternalConfig, RootConfig};
@@ -33,15 +33,23 @@ pub fn run(
     let has_existing_codebase = has_existing_codebase(&project_dir);
 
     // Resolve the workflow schema before anything else: an invalid name
-    // should fail loudly, before any file gets written, not silently fall
-    // back to a default deep inside schema resolution.
-    let schema_name = schema_name.unwrap_or_else(|| "minimal".to_string());
-    if schema::builtin::by_name(&schema_name).is_none() {
-        anyhow::bail!(
-            "Unknown schema '{schema_name}'. Available: {}. Run 'solidspec schemas' for details on each.",
-            schema::builtin::names().join(", ")
-        );
-    }
+    // should fail loudly, before any file gets written. Built-in schemas and
+    // the project's own (`.solidspec/workflows/<name>/`) are both accepted.
+    //
+    // Re-running init on an existing project keeps solidspec.toml: only an
+    // explicit --schema changes it. A config that can't be parsed stops init
+    // here rather than being replaced by defaults.
+    let config_path = project_dir.join("solidspec.toml");
+    let existing_config = if config_path.exists() {
+        Some(RootConfig::load(&config_path)?)
+    } else {
+        None
+    };
+    let schema_name = schema_name.unwrap_or_else(|| match &existing_config {
+        Some(config) => config.pipeline.schema.clone(),
+        None => "minimal".to_string(),
+    });
+    schema::resolve_schema(&schema_name, &project_dir)?;
 
     println!("Initializing SolidSpec project: {project_name} (schema: {schema_name})");
 
@@ -50,13 +58,22 @@ pub fn run(
 
     // Save root config — records schema_name as the project's default, so
     // status/pipeline/go/continue pick it up without repeating --schema.
-    let mut root_config = RootConfig::new(&project_name);
-    root_config.pipeline.schema = schema_name.clone();
-    root_config.save(&project_dir.join("solidspec.toml"))?;
+    if let Some(config) = &existing_config {
+        if config.pipeline.schema != schema_name {
+            RootConfig::set_schema(&config_path, &schema_name)?;
+        }
+        println!("  solidspec.toml already exists, preserving");
+    } else {
+        let mut root_config = RootConfig::new(&project_name);
+        root_config.pipeline.schema = schema_name.clone();
+        root_config.save(&config_path)?;
+    }
 
-    // Save internal config
-    let internal_config = ProjectInternalConfig::default();
-    internal_config.save(&project_dir.join(".solidspec/config.toml"))?;
+    // Save internal config (preserves existing)
+    let internal_config_path = project_dir.join(".solidspec/config.toml");
+    if !internal_config_path.exists() {
+        ProjectInternalConfig::default().save(&internal_config_path)?;
+    }
 
     // Copy embedded templates (preserves existing)
     templates::copy_embedded_templates(&project_dir.join(".solidspec/templates"))?;
@@ -149,8 +166,11 @@ fn generate_knowledge_graph_and_mcp_config(project_dir: &Path) {
                 "  Generated knowledge graph: {} concept(s) in {OKF_BUNDLE_DIR}/",
                 report.total_concepts
             );
+            for warning in &report.warnings {
+                println!("  Warning: {warning}");
+            }
             if let Err(e) = write_okf_mcp_config(project_dir) {
-                println!("  Warning: could not register the OKF MCP server: {e}");
+                println!("  Warning: could not register the OKF MCP server: {e:#}");
             } else {
                 println!(
                     "  Registered okf MCP server in .mcp.json (needs 'okf-mcp' on PATH — \
@@ -169,26 +189,38 @@ fn generate_knowledge_graph_and_mcp_config(project_dir: &Path) {
 /// project-scoped MCP config) without disturbing any other server already
 /// configured there. Claude Code only for now — it's the one MCP config
 /// format this project is sure of; other MCP-capable agents are a follow-up.
+///
+/// A file that isn't the expected JSON shape is an error, never overwritten:
+/// it holds the user's own server configuration.
 fn write_okf_mcp_config(project_dir: &Path) -> Result<()> {
     let path = project_dir.join(".mcp.json");
     let mut root: serde_json::Value = if path.exists() {
         let content = std::fs::read_to_string(&path)?;
-        serde_json::from_str(&content).unwrap_or_else(|_| serde_json::json!({}))
+        serde_json::from_str(&content).with_context(|| {
+            format!(
+                "{} is not valid JSON, so it was left unchanged. Add an \"okf\" server running \
+                 'okf-mcp {OKF_BUNDLE_DIR}' by hand",
+                path.display()
+            )
+        })?
     } else {
         serde_json::json!({})
     };
 
-    if !root.is_object() {
-        root = serde_json::json!({});
-    }
-    let obj = root.as_object_mut().expect("just ensured object above");
-    let servers = obj
-        .entry("mcpServers")
-        .or_insert_with(|| serde_json::json!({}));
-    if !servers.is_object() {
-        *servers = serde_json::json!({});
-    }
-    servers.as_object_mut().unwrap().insert(
+    let servers = root
+        .as_object_mut()
+        .map(|obj| {
+            obj.entry("mcpServers")
+                .or_insert_with(|| serde_json::json!({}))
+        })
+        .and_then(|servers| servers.as_object_mut())
+        .with_context(|| {
+            format!(
+                "{} must be an object whose \"mcpServers\" is an object, so it was left unchanged",
+                path.display()
+            )
+        })?;
+    servers.insert(
         "okf".to_string(),
         serde_json::json!({
             "command": "okf-mcp",

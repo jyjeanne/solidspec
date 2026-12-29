@@ -79,14 +79,14 @@ Pure business logic with no CLI dependency. Can be used as a library.
 | `spec_parser.rs` | Parse `spec.md` into `ParsedSpec` (stories, requirements, markers, entities) |
 | `intent_parser.rs` | **[IDSD]** Parse `intent.md` into `IntentSpec` (ICE model: goal, constraints, evidence, risks, open questions). `IntentStatus` enum (Draft/Active/Satisfied/Drifted). `EvidenceCriterion` and `IntentDrift` types |
 | `artifact_graph.rs` | DAG engine: Kahn's topological sort, completion detection, state computation. **[IDSD]** `TraceGraph` / `TraceLink` / `TraceLinkType` — builds full `INT-XXX → FR-XXX → T-XXX → test_file` chain via `build_trace_graph()`; renders as ASCII tree via `format_tree()` |
-| `schema.rs` | Workflow schema loading (YAML), 3-level resolution (project-local → built-in → default), 4 built-in schemas |
+| `schema.rs` | Workflow schema loading (YAML), 2-level resolution (project-local → built-in; unknown names are errors), 7 built-in schemas |
 | `evidence.rs` | **[IDSD]** `EvidenceCriterionResult`, `EvidenceReport`, `collect_evidence()` (keyword-match evidence criteria against implemented test scaffolds), `update_intent_status()` (in-place rewrite of `intent.md` Status field), `format_evidence_report()` |
 | `review.rs` | Preflight spec quality review, 8 dimension scoring (7 base + `IntentAlignment`), placeholder detection. **[IDSD]** `review_intent_alignment()` — scores FR-XXX traceability to evidence criteria; penalizes draft status |
 | `change.rs` | Change-based workflow: delta spec parser (ADDED/MODIFIED/REMOVED), archive merge engine, change metadata |
 | `constitution.rs` | Load constitution, parse gates, check plan compliance. **[IDSD]** `check_intent_constraints()` — validates plan against intent constraints |
 | `task_generator.rs` | Generate `TaskList` from spec + plan, organize by phases |
 | `test_generator.rs` | Extract Given/When/Then scenarios, detect framework, generate test scaffolds |
-| `pipeline.rs` | Phase list constants (`PHASES` 8-phase SDD, `PHASES_IDSD` 10-phase), skip conditions, phase type (Auto/Handoff), filtering, log generation |
+| `pipeline.rs` | Phases of a schema, derived from the artifacts it declares (`phases_for_graph`, `ALL_PHASES`), skip conditions, phase type (Auto/Handoff), filtering, log generation |
 | `analyzer.rs` | Cross-artifact consistency validation, severity heuristics. **[IDSD]** `compute_drift()` — intent evidence vs implemented tests; `AnalysisReport` gains `trace_graph: Option<TraceGraph>` and `intent_coverage: Option<f64>`; orphaned-FR findings when tasks.md exists but doesn't reference a spec requirement. `structural_cross_check()` — cross-checks tasks.md's backtick-quoted symbols and referenced source files against the project's OKF bundle (`okf::BundleIndex`, reads an already-generated bundle via `okf_parser::read_bundle` — no re-analysis, no `okf-rs search`/`explore`), rendered as its own `analysis-report.md` section; `None`/omitted entirely when no bundle exists |
 | `feature.rs` | Feature numbering, branch name generation, 4-level resolution |
 | `git.rs` | Git operations: init, branch creation, current branch detection |
@@ -365,13 +365,12 @@ solidspec pipeline [--new "desc"] [--from X] [--to Y]
         │
         ▼
 ┌─ Select phase list ─────────────────────────────────┐
-│  schema == "intent-driven"                           │
-│    → PHASES_IDSD: intent→specify→clarify→plan→tasks  │
-│                   →tests→implement→evidence→analyze  │
-│                   →review  (10 phases)               │
-│  else                                                │
-│    → PHASES: specify→clarify→plan→tasks→tests        │
-│              →implement→analyze→review  (8 phases)   │
+│  phases_for_graph: every phase whose artifact the    │
+│  schema declares, in ALL_PHASES order unless its     │
+│  `requires` demand another. Examples:                │
+│    spec-driven: specify→clarify→plan→tasks→tests     │
+│      →implement→analyze→review                       │
+│    minimal: specify→plan→tasks→implement             │
 └─────────────────────┬───────────────────────────────┘
                       │
         ▼─────────────┘
@@ -523,7 +522,7 @@ solidspec status [feature-id] [--schema X]
         │
         ▼
 ┌─ schema::load_graph(name, root) ──────────────────┐
-│  3-level: project-local → built-in → default       │
+│  2-level: project-local → built-in, else an error  │
 └────────────────────┬───────────────────────────────┘
                      ▼
 ┌─ graph.detect_completion(feature_dir) ────────────┐
@@ -608,7 +607,7 @@ SolidSpec generates directory-based skills for OpenCode (`.opencode/skills/solid
 
 ### 17. Schema-driven workflows (4 built-in)
 
-Workflows are defined in YAML schema files rather than hardcoded in Rust. Four built-in schemas ship with the binary (`spec-driven`, `minimal`, `security-first`, `intent-driven`). Users can create project-local overrides in `.solidspec/workflows/<name>/schema.yaml`. Resolution follows a 3-level cascade (project-local → built-in → default).
+Workflows are defined in YAML schema files rather than hardcoded in Rust. Four built-in schemas ship with the binary (`spec-driven`, `minimal`, `security-first`, `intent-driven`). Users can create project-local overrides in `.solidspec/workflows/<name>/schema.yaml`. Resolution follows a 2-level cascade (project-local → built-in); an unknown name is an error.
 
 ### 18. IDSD additive design
 

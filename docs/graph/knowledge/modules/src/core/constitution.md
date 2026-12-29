@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: constitution
-resource: src/core/constitution.rs#L1-L289
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/constitution.rs#L1-L289
+x-okf-rs-fingerprint: sha256:fc3f757b828c48f750b770546405d0707f96ff52b9302cd40e0eb2abddbe8dbe
+x-okf-rs-body-hash: sha256:c5e785480fbf672f4e732cbc346b27b6e249526caaea8ce0dfb83179e05a873e
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: formats
-resource: src/agents/formats.rs#L1-L179
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T20:02:30Z"
+x-okf-rs-source: src/agents/formats.rs#L1-L179
+x-okf-rs-fingerprint: sha256:fd0cf5f068e82dfa8ce9aa229bf2c46467611102d2aa37d455f54f76d24c4797
+x-okf-rs-body-hash: sha256:1cbd2b207dbea1e41c92cfbcd3ea84532073bc8837d5d4ec2b1ee4605febf899
+x-okf-rs-relationships:
   imports:
   - target: external/super-config-agentformat
     resolved_by: tree-sitter

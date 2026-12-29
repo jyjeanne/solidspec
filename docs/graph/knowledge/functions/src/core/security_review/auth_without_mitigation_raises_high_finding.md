@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: auth_without_mitigation_raises_high_finding
-resource: src/core/security_review.rs#L317-L332
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/core/security_review.rs#L317-L332
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:2867bbdd43b53f4b7d34e789461132cf12c655604f0d9f33c67c131033088011
+x-okf-rs-body-hash: sha256:da41dde336efdb03ffd72583867683f89a81bc0c5d924307e89ec32d27d494e6
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/security_review/write_feature
     resolved_by: tree-sitter

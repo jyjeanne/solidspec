@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: deep_merge_nested_objects
-resource: src/core/vscode.rs#L89-L108
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/vscode.rs#L89-L108
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:4903d0a01b9581eb09f0daba002e15b8021180a2bf4ceeac8b77c4ce7f3047e6
+x-okf-rs-body-hash: sha256:34796dd3785b26f7cafdf322bcd7542404719fe662fe7f7bdaa24de28bfc9fe0
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/vscode/merge_settings
     resolved_by: tree-sitter

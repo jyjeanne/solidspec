@@ -1,9 +1,12 @@
 ---
 type: Rust Package
 title: solidspec
-resource: Cargo.toml#L1
 generated:
-  by: okf-rs/0.7.0
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:59:53Z"
+x-okf-rs-source: Cargo.toml#L1
+x-okf-rs-fingerprint: sha256:590f93cde8e2422aff069328d539038d4983c685c6cd17ece16dd5118c28ac32
+x-okf-rs-body-hash: sha256:82fd8b7c9e3cfa3c0fd610ef11969929a8dadf59ecd7c79a6548383e9eb42ef2
 ---
 
 # Contains
@@ -95,6 +98,7 @@ generated:
 - [completions](../modules/tests/completions.md)
 - [evidence](../modules/tests/evidence.md)
 - [init](../modules/tests/init.md)
+- [install_script](../modules/tests/install_script.md)
 - [okf_extension](../modules/tests/okf_extension.md)
 - [pipeline](../modules/tests/pipeline.md)
 - [schemas](../modules/tests/schemas.md)

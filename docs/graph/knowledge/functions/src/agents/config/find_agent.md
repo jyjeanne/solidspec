@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: find_agent
-resource: src/agents/config.rs#L303-L310
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T20:02:30Z"
+x-okf-rs-source: src/agents/config.rs#L303-L310
+x-okf-rs-fingerprint: sha256:ed3726c62d5a953a34ef45fb9b328e9ecdba6c8d17151da22472edc9b9853704
+x-okf-rs-body-hash: sha256:07953f3358a04ec9265327d96361e200ee57067a4d1297e54d28b13bb54fc475
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/agents/config/cli_agents_have_requires_cli_true
     resolved_by: tree-sitter
@@ -16,6 +19,9 @@ relationships:
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/agents/config/kimi_uses_skill_md_extension
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/agents/config/alias_resolution_works
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/agents/invoker/resolve_agent_cli
@@ -105,6 +111,7 @@ relationships:
 - [ide_agents_have_requires_cli_false](../../../../functions/src/agents/config/ide_agents_have_requires_cli_false.md)
 - [copilot_uses_agent_md_extension](../../../../functions/src/agents/config/copilot_uses_agent_md_extension.md)
 - [kimi_uses_skill_md_extension](../../../../functions/src/agents/config/kimi_uses_skill_md_extension.md)
+- [alias_resolution_works](../../../../functions/src/agents/config/alias_resolution_works.md)
 - [resolve_agent_cli](../../../../functions/src/agents/invoker/resolve_agent_cli.md)
 - [register_all](../../../../functions/src/agents/registry/register_all.md)
 - [register_markdown_agent_creates_md_files](../../../../functions/src/agents/registry/register_markdown_agent_creates_md_files.md)

@@ -1,12 +1,20 @@
 ---
 type: Rust Function
 title: schema
-resource: src/agents/spcx.rs#L266-L268
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/agents/spcx.rs#L263-L265
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:7207792dd5bc54d7b9a81f5195f5cfea1f4ab6df73e94579d57416acde1ff5fd
+x-okf-rs-body-hash: sha256:5854bfecab52b8ef4c1a9004b05ec94e7cb4143d0b6d28cf8eeb51ff6b732c34
+x-okf-rs-relationships:
   calls:
+  - target: functions/src/core/schema/WorkflowSchema/parse
+    resolved_by: tree-sitter-receiver
+    confidence: semantic
   - target: functions/src/core/schema/by_name
     resolved_by: tree-sitter
     confidence: exact
@@ -52,6 +60,7 @@ relationships:
 
 # Calls
 
+- [parse](../../../../functions/src/core/schema/WorkflowSchema/parse.md)
 - [by_name](../../../../functions/src/core/schema/by_name.md)
 
 # Called by

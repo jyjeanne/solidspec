@@ -259,3 +259,33 @@ fn status_shows_ship_artifact_after_review() {
         .success()
         .stdout(predicate::str::contains("ship"));
 }
+
+#[test]
+fn ship_holds_when_the_agent_reply_is_not_a_review() {
+    // Exit code 0 with an empty reply, an error message, or a critical finding
+    // in bold used to give SHIP.
+    for (reply, expected) in [
+        ("", "no 'SCORE: N' line"),
+        ("Error: quota exceeded, please log in", "no 'SCORE: N' line"),
+        (
+            "**SEVERITY: CRITICAL**\\n**PROBLEM:** SQL injection\\nSCORE: 90",
+            "SQL injection",
+        ),
+    ] {
+        let source = format!("fn main() {{ println!(\"{reply}\") }}");
+        let (dir, path) = common::project_with_fake_agent(&source);
+        let ship = |args: &[&str]| {
+            solidspec()
+                .args(args)
+                .env("PATH", &path)
+                .env_remove("SOLIDSPEC_FEATURE")
+                .current_dir(dir.path())
+                .assert()
+        };
+        ship(&["specify", "Cart"]).success();
+        ship(&["ship", "001", "--fail-on-hold"])
+            .failure()
+            .stdout(predicate::str::contains("Ship Decision: HOLD"))
+            .stdout(predicate::str::contains(expected));
+    }
+}

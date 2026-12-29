@@ -10,4 +10,5 @@ Steps:
 4. Execute each task in order, respecting phase dependencies
 5. Tasks marked [P] can be done in parallel
 6. After completing each task, update tasks.md: change `- [ ]` to `- [x]` for that task
-7. When all tasks are done, run /solidspec-analyze to validate
+7. In each test file, once all its tests are real and pass, change every `STATUS: NOT IMPLEMENTED` line to `STATUS: IMPLEMENTED` (`solidspec evidence` and `solidspec analyze` count only those files)
+8. When all tasks are done, run /solidspec-analyze to validate

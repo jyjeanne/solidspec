@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run_lane_no_agent
-resource: src/core/fan_out.rs#L115-L133
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/fan_out.rs#L118-L136
+x-okf-rs-fingerprint: sha256:d85c37f5e952697bcefeb3aadae0355861f34311beebf25ef29bcf952a4f0c5b
+x-okf-rs-body-hash: sha256:328f2574756505cf5fdbd5fb9ac233baf9ceafc138d9c04f3c4dd9c4317c71f7
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/fan_out/score_from_heuristics
     resolved_by: tree-sitter

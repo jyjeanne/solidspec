@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: schema
-resource: src/core/schema.rs#L1-L551
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/core/schema.rs#L1-L572
+x-okf-rs-fingerprint: sha256:95360316255850afbf254a626a996accf0e63251545ce9eea5699b7527e22ea2
+x-okf-rs-body-hash: sha256:c000466c93fb9f452eba64f8d1a342b0454da16f6a46d94f92c688fc94ba4b5b
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter
@@ -49,7 +52,7 @@ relationships:
 - [parse_security_first_schema](../../../functions/src/core/schema/parse_security_first_schema.md)
 - [schema_converts_to_valid_graph](../../../functions/src/core/schema/schema_converts_to_valid_graph.md)
 - [resolve_builtin_schema](../../../functions/src/core/schema/resolve_builtin_schema.md)
-- [resolve_unknown_falls_back_to_default](../../../functions/src/core/schema/resolve_unknown_falls_back_to_default.md)
+- [resolve_unknown_is_an_error_listing_the_available_schemas](../../../functions/src/core/schema/resolve_unknown_is_an_error_listing_the_available_schemas.md)
 - [resolve_project_local_override](../../../functions/src/core/schema/resolve_project_local_override.md)
 - [spec_driven_schema_has_ship_artifact](../../../functions/src/core/schema/spec_driven_schema_has_ship_artifact.md)
 - [intent_driven_schema_has_ship_artifact](../../../functions/src/core/schema/intent_driven_schema_has_ship_artifact.md)

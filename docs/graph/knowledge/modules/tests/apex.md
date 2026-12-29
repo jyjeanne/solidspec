@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: apex
-resource: tests/apex.rs#L1-L894
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T19:49:03Z"
+x-okf-rs-source: tests/apex.rs#L1-L894
+x-okf-rs-fingerprint: sha256:b26126b1228ce9cb034cb9bf954041fcc77c05ce9951c53021e9a647c1ce538e
+x-okf-rs-body-hash: sha256:b2a6dffc1d89a80ad04a69d962ba67290b1bd803413adce1aeb427949244d08c
+x-okf-rs-relationships:
   imports:
   - target: external/predicates-prelude
     resolved_by: tree-sitter

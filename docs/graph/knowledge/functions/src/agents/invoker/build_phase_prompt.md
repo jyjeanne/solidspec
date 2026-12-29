@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: build_phase_prompt
-resource: src/agents/invoker.rs#L18-L175
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/agents/invoker.rs#L19-L178
+x-okf-rs-fingerprint: sha256:26fda98b72022e1119c6baa9c40d894a198ffaa3c0569d76858009d967439ef6
+x-okf-rs-body-hash: sha256:4817f351c1a9147f6843e3f45fb26e6c5a21290ddb33e616f1911bfc683b92cd
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/personas/persona_prompt
     resolved_by: tree-sitter

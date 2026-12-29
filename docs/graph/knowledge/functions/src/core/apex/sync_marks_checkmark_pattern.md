@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: sync_marks_checkmark_pattern
-resource: src/core/apex.rs#L757-L782
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L754-L779
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:e8ff83be87e9a920465853c16c2dc32971be59c94c9d3d4f0c9e83eb127499f0
+x-okf-rs-body-hash: sha256:73b675986706ff9962c5fa614b45b266d6a563598e2fefd91c4a76def1957fe5
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/make_tasks_md
     resolved_by: tree-sitter
