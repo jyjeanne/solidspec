@@ -692,9 +692,9 @@ mod tests {
                 .arg("--out-dir")
                 .arg(dir.path())
                 .arg(&source)
-        // Other tests change the process's current directory to a temporary
-        // one that may be deleted by now, where rustc refuses to run.
-        .current_dir(dir.path())
+                // Other tests change the process's current directory to a temporary
+                // one that may be deleted by now, where rustc refuses to run.
+                .current_dir(dir.path())
                 .output()
                 .unwrap();
         assert!(
