@@ -15,11 +15,15 @@ cargo test
 # Test (single test by name)
 cargo test test_name
 
-# Test (single integration test file)
-cargo test --test pipeline
+# Test (unit tests only — binary-only crate, so `cargo test --lib` does not work)
+cargo test --bin solidspec
 
-# Lint
-cargo clippy -- -D warnings
+# Test (single integration test file, optionally a single test in it)
+cargo test --test pipeline
+cargo test --test pipeline test_name
+
+# Lint (CI lints test code too, hence --all-targets)
+cargo clippy --all-targets --all-features -- -D warnings
 
 # Format check
 cargo fmt --check
@@ -28,29 +32,38 @@ cargo fmt --check
 cargo run -- <subcommand>
 ```
 
-The project enforces `nonstandard_style = deny` and `redundant_clone = deny` via `Cargo.toml` lints. Clippy must pass cleanly.
+The project enforces `nonstandard_style = deny` and `redundant_clone = deny` via `Cargo.toml` lints. Clippy must pass cleanly. CI also runs tests on Linux/macOS/Windows with `--locked`, `cargo audit --deny warnings` (ignores are justified in `.cargo/audit.toml`), and `shellcheck` on `scripts/bash/*.sh` and `scripts/generate-graph.sh`.
 
 ## Architecture
 
 SolidSpec is a Rust CLI tool (Rust 2024 edition) that scaffolds Specification-Driven Development (SDD) workflows. It generates artifact files that AI coding agents fill in, guided by slash commands registered per-agent.
+
+### Conventions
+
+- **Layering**: `src/cli/` holds thin clap handlers with no business logic; `src/core/` must never import from `src/cli/`.
+- **Errors**: `anyhow::Result` in fallible functions; typed errors use `SolidSpecError` (`src/core/errors.rs`), where every variant except `Validation` carries a human-actionable `fix: String`.
+- **Embedded assets**: `templates/`, `schemas/` and `scripts/{bash,powershell}/` are compiled in with `include_str!`, so edits only take effect after a rebuild. Tera autoescaping is disabled (output is Markdown).
 
 ### Module layout
 
 - **`src/cli/`** — One module per subcommand. `mod.rs` defines `Cli` (clap `Parser`) and the `Commands` enum, then dispatches to each module's `run()` function.
 - **`src/core/`** — All business logic, no I/O dependencies on CLI layer:
   - `artifact_graph.rs` — DAG engine (Kahn's algorithm) for artifact dependency resolution and completion detection via filesystem.
-  - `schema.rs` — Loads workflow schemas (YAML → `WorkflowSchema` → `ArtifactGraph`). 3-level resolution: project-local `.solidspec/workflows/<name>/schema.yaml` → built-in → default.
-  - `pipeline.rs` — Phase list constants, skip logic (checks for existing artifact files), phase type (auto vs. handoff), and log writing.
+  - `schema.rs` — Loads workflow schemas (YAML → `WorkflowSchema` → `ArtifactGraph`). Resolution: project-local `.solidspec/workflows/<name>/schema.yaml` → built-in; an unknown name is an error.
+  - `pipeline.rs` — Phase order (`ALL_PHASES`), skip logic (checks for existing artifact files), phase type (auto vs. handoff), and log writing.
   - `feature.rs` — Feature ID resolution (4-level: explicit arg → `SOLIDSPEC_FEATURE` env var → git branch pattern `\d{3}-.*` → latest `specs/` dir).
   - `spec_parser.rs`, `task_generator.rs`, `test_generator.rs`, `analyzer.rs`, `review.rs` — Parse and generate the per-phase artifacts.
+  - `fan_out.rs` — Parallel review lanes (code/security/tests/perf) behind `solidspec ship`; a lane scoring below its threshold yields HOLD.
+  - `change.rs` — Delta specs (ADDED/MODIFIED/REMOVED requirements) for brownfield changes, merged back into the main spec on archive.
   - `constitution.rs` — Reads `.solidspec/constitution.md` for architecture guardrails.
-- **`src/agents/`** — Manages 20 AI agent integrations:
+- **`src/agents/`** — Manages 19 AI agent integrations:
   - `config.rs` — Static `AGENTS` table mapping agent IDs to their command directory, file format (`Markdown`/`Toml`), CLI binary, argument placeholder, etc.
   - `registry.rs` — Detects agents in a repo, writes/deletes command files with per-agent format differences (flat `.md`/`.toml` for most; directory-based `SKILL.md` for Kimi/OpenCode; dual `.agent.md` + `.prompt.md` for Copilot).
   - `invoker.rs` — Executes the agent CLI non-interactively for automated pipeline runs.
+  - `spcx.rs` — Generates the `/spcx:*` meta-command bodies from each schema's `instruction` fields and phase order.
   - `formats.rs` — Renders command file bodies for each format; `guardrails.rs` appends a compliance footer to all command bodies.
 - **`src/config/`** — `solidspec.toml` (`RootConfig`) and `.solidspec/config.toml` (`ProjectInternalConfig`). `find_project_root()` walks up from cwd looking for `solidspec.toml` or `.solidspec/`.
-- **`src/templates/`** — Tera (Jinja2-compatible) rendering. Templates and shell scripts are `include_str!`-embedded in the binary at compile time. `resolver.rs` applies a 3-level override: project-local → embedded default. Templates are never overwritten on copy; scripts always overwrite.
+- **`src/templates/`** — Tera (Jinja2-compatible) rendering. Templates and shell scripts are `include_str!`-embedded in the binary at compile time. `resolver.rs` applies a 4-layer lookup under `.solidspec/`: `templates/overrides/` → `presets/<id>/templates/` → `extensions/<id>/templates/` → embedded default. Templates are never overwritten on copy; scripts always overwrite.
 - **`src/extensions/`**, **`src/presets/`** — Plugin/preset catalog systems, loaded from project-internal config.
 
 ### Workflow schemas
@@ -66,19 +79,29 @@ Seven built-in schemas in `schemas/`:
 
 Custom schemas live at `.solidspec/workflows/<name>/schema.yaml`. Run `solidspec schemas` for this same list with each one's use case, from the terminal.
 
+### Adding or changing a pipeline phase
+
+The schema YAML decides which phases run (`phases_for_graph` in `src/core/pipeline.rs`), but only phases listed in `ALL_PHASES` can be executed; a custom schema's other artifacts are reported, not produced. A new phase must be wired into:
+- `schemas/<name>/schema.yaml` (the artifact; `specify` is the only phase whose artifact ID differs: `spec`)
+- `ALL_PHASES` (its position sets the execution order), `phase_type`, and, if file existence isn't enough to detect completion, `should_skip` in `src/core/pipeline.rs`
+- `execute_phase` in `src/cli/pipeline.rs`, plus `check_agent_availability` for a handoff phase
+- `COMMANDS` and `command_body()` in `src/agents/registry.rs`, with a body in `templates/commands/`
+
+`ship` is deliberately absent from `ALL_PHASES`: it is a separate top-level command that `pipeline`/`continue` never run.
+
 ### Feature directories
 
 All feature artifacts live under `specs/<NNN>-<slug>/` (e.g., `specs/001-auth-system/`). Key files per feature: `spec.md`, `plan.md`, `tasks.md`, `tests/`, `analysis-report.md`, `review-report.md`, optionally `intent.md`.
 
 ### Agent command registration
 
-`solidspec init` auto-detects which agents are present (by checking their config dir or CLI binary) and writes slash-command files to each agent's command directory. The `implement` phase is always a `Handoff` (requires human confirmation in interactive pipeline runs); all other phases are `Auto`.
+`solidspec init` auto-detects which agents are present (by checking their config dir or CLI binary) and writes slash-command files to each agent's command directory. The `implement`, `apex`, `tdd-tests` and `tdd-refactor` phases are always a `Handoff` (human confirmation, skipped with `--auto`); all other phases are `Auto`, but still fall back to a manual handoff when the configured agent has no usable CLI.
 
 Command bodies are embedded from `templates/commands/<phase>.md` (`src/agents/registry.rs`'s `command_body()`), written with the canonical `$ARGUMENTS` placeholder and translated per-agent by `formats::translate_placeholder`. A project can override a command's body by placing a file at `.solidspec/templates/overrides/commands/<phase>.md` — it takes precedence over the embedded default and still gets the compliance-guardrails footer appended.
 
 ### Testing
 
-Unit tests live in `#[cfg(test)]` blocks inside each source file and use `tempfile::TempDir` for isolated filesystem state. Integration tests are in `tests/pipeline.rs` and use `assert_cmd` + `predicates` to run the compiled binary end-to-end.
+Unit tests live in `#[cfg(test)]` blocks inside each source file and use `tempfile::TempDir` for isolated filesystem state. Integration tests are in `tests/`, one file per feature area, and use `assert_cmd` + `predicates` to run the compiled binary end-to-end; tests that invoke the binary must live there. Use the shared helpers in `tests/common/mod.rs` (`init_project()` pre-creates `.claude/` so agent detection doesn't depend on what's installed on the machine).
 
 ### Vendored agent skills vs. `solidspec review`
 
