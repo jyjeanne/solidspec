@@ -33,8 +33,8 @@ pub fn run(
     let has_existing_codebase = has_existing_codebase(&project_dir);
 
     // Resolve the workflow schema before anything else: an invalid name
-    // should fail loudly, before any file gets written, not silently fall
-    // back to a default deep inside schema resolution.
+    // should fail loudly, before any file gets written. Built-in schemas and
+    // the project's own (`.solidspec/workflows/<name>/`) are both accepted.
     //
     // Re-running init on an existing project keeps solidspec.toml: only an
     // explicit --schema changes it. A config that can't be parsed stops init
@@ -45,21 +45,11 @@ pub fn run(
     } else {
         None
     };
-    let schema_override = schema_name.is_some();
     let schema_name = schema_name.unwrap_or_else(|| match &existing_config {
         Some(config) => config.pipeline.schema.clone(),
         None => "minimal".to_string(),
     });
-    // An existing project may already use a custom schema; only a name given
-    // on the command line, or the default, has to be a built-in.
-    if (schema_override || existing_config.is_none())
-        && schema::builtin::by_name(&schema_name).is_none()
-    {
-        anyhow::bail!(
-            "Unknown schema '{schema_name}'. Available: {}. Run 'solidspec schemas' for details on each.",
-            schema::builtin::names().join(", ")
-        );
-    }
+    schema::resolve_schema(&schema_name, &project_dir)?;
 
     println!("Initializing SolidSpec project: {project_name} (schema: {schema_name})");
 

@@ -49,12 +49,18 @@ pub fn run(
         (from, to)
     };
 
-    // Filter phases (schema selects SDD vs IDSD phase set)
-    let phases = pipeline::filter_phases(schema, from, to)?;
-
-    // Resolved artifact graph, so should_skip can consult each phase's
-    // `generates` declaration (honors project-local schema overrides).
+    // The artifact graph decides which phases run, and lets should_skip consult
+    // each phase's `generates` declaration (honors project-local schemas).
     let (artifact_graph, _) = crate::core::schema::load_graph(schema, &project_root)?;
+    let phases = pipeline::filter_phases(&pipeline::phases_for_graph(&artifact_graph), from, to)?;
+    let custom_artifacts = pipeline::custom_artifacts(&artifact_graph);
+    if !custom_artifacts.is_empty() {
+        println!(
+            "Note: the pipeline can't produce these artifacts of schema '{schema}', write them \
+             yourself or with your agent: {}\n",
+            custom_artifacts.join(", ")
+        );
+    }
 
     // Resolve or create feature
     let is_new = new_desc.is_some();

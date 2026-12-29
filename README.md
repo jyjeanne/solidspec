@@ -1115,9 +1115,12 @@ solidspec status 001 --schema tdd-driven
 Drop a `schema.yaml` in `.solidspec/workflows/<name>/` and use it via `--schema`:
 
 ```bash
+solidspec init --here --schema custom   # make it the project's default
 solidspec status 001 --schema custom
 solidspec pipeline 001 --schema custom
 ```
+
+The pipeline runs the phases whose artifacts your schema declares (`spec`, `plan`, `tasks`, `implement`, ...), in an order that respects their `requires`. It can't produce artifacts of your own, such as `design`: it lists them so you can write them yourself or with your agent. An unknown schema name is an error.
 
 ---
 

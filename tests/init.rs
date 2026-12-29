@@ -313,3 +313,57 @@ fn init_does_not_replace_a_config_it_cannot_parse() {
         "[project\nname = "
     );
 }
+
+#[test]
+fn a_custom_schema_works_from_init_to_the_pipeline() {
+    let dir = TempDir::new().unwrap();
+    with_claude_dir(dir.path());
+    // Copied from minimal, with its `name:` left unchanged.
+    let workflow = dir.path().join(".solidspec/workflows/my-flow");
+    std::fs::create_dir_all(&workflow).unwrap();
+    std::fs::copy(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schemas/minimal/schema.yaml"),
+        workflow.join("schema.yaml"),
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        solidspec()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+    };
+
+    run(&["init", "--here", "--no-git", "--schema", "my-flow"]).success();
+    let new = dir.path().join(".claude/commands/spcx/my-flow/new.md");
+    let new = std::fs::read_to_string(new).unwrap();
+    assert!(new.contains("--to tasks --schema my-flow"), "{new}");
+    assert!(new.contains("/spcx:my-flow:apply"), "{new}");
+
+    // Only the four phases the schema declares.
+    run(&["go", "Cart", "--no-agent"])
+        .success()
+        .stdout(predicate::str::contains("Phase 4/4: implement"));
+    let feature = common::first_feature_dir(dir.path());
+    assert!(feature.join("tasks.md").exists());
+    assert!(!feature.join("tests").exists());
+    assert!(!feature.join("review-report.md").exists());
+
+    for args in [
+        &["status", "--schema", "my-flwo"][..],
+        &[
+            "pipeline",
+            "001",
+            "--auto",
+            "--no-agent",
+            "--schema",
+            "my-flwo",
+        ],
+        &["init", "--here", "--no-git", "--schema", "my-flwo"],
+    ] {
+        run(args)
+            .failure()
+            .stderr(predicate::str::contains("Unknown schema 'my-flwo'"))
+            .stderr(predicate::str::contains("my-flow"));
+    }
+}

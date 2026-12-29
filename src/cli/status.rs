@@ -30,7 +30,6 @@ pub fn run(feature_id: Option<&str>, schema_name: &str) -> Result<()> {
         schema_name,
         match source {
             schema::SchemaSource::Builtin => "built-in",
-            schema::SchemaSource::Default => "default",
             schema::SchemaSource::ProjectLocal(_) => "project-local",
         }
     );

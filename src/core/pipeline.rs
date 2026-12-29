@@ -5,77 +5,6 @@ use anyhow::Result;
 use super::artifact_graph::ArtifactGraph;
 use super::spec_parser;
 
-/// Pipeline phase names for the default SDD workflow.
-pub const PHASES: &[&str] = &[
-    "specify",
-    "clarify",
-    "plan",
-    "tasks",
-    "tests",
-    "implement",
-    "analyze",
-    "review",
-];
-
-/// Pipeline phase names for the IDSD workflow (`intent-driven` schema).
-/// Intent is phase 0 — it runs before spec creation.
-/// Evidence runs after implement to measure criterion satisfaction.
-pub const PHASES_IDSD: &[&str] = &[
-    "intent",
-    "specify",
-    "clarify",
-    "plan",
-    "tasks",
-    "tests",
-    "implement",
-    "evidence",
-    "analyze",
-    "review",
-];
-
-/// Pipeline phase names for the `apex-driven` schema.
-/// Identical to PHASES except `apex` replaces `implement`.
-pub const PHASES_APEX: &[&str] = &[
-    "specify", "clarify", "plan", "tasks", "tests", "apex", "analyze", "review",
-];
-
-/// Pipeline phase names for the `intent-apex` schema.
-/// Identical to PHASES_IDSD except `apex` replaces `implement`.
-pub const PHASES_APEX_IDSD: &[&str] = &[
-    "intent", "specify", "clarify", "plan", "tasks", "tests", "apex", "evidence", "analyze",
-    "review",
-];
-
-/// Pipeline phase names for the `tdd-driven` schema.
-/// Identical to PHASES except `tests` → `tdd-tests` and `tdd-refactor` is added after `implement`.
-pub const PHASES_TDD: &[&str] = &[
-    "specify",
-    "clarify",
-    "plan",
-    "tasks",
-    "tdd-tests",
-    "implement",
-    "tdd-refactor",
-    "analyze",
-    "review",
-];
-
-/// Pipeline phase names for the `minimal` schema (`schemas/minimal/schema.yaml`):
-/// only spec/plan/tasks/implement — no clarify, tests, analyze, or review artifacts.
-pub const PHASES_MINIMAL: &[&str] = &["specify", "plan", "tasks", "implement"];
-
-/// Pipeline phase names for the `security-first` schema
-/// (`schemas/security-first/schema.yaml`): adds `security-review` between
-/// plan and tasks; no clarify, tests, analyze, or review artifacts.
-///
-/// `execute_phase` (`cli/pipeline.rs`) runs `security-review` via
-/// `solidspec security-review`, which performs an OWASP Top 10 heuristic
-/// audit of `plan.md` (`core::security_review`) and writes
-/// `security-review.md` — no AI agent required, so `--no-agent` runs of
-/// this schema complete end to end.
-pub const PHASES_SECURITY_FIRST: &[&str] =
-    &["specify", "plan", "security-review", "tasks", "implement"];
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PhaseType {
     Auto,
@@ -238,7 +167,7 @@ pub fn phase_type(phase: &str) -> PhaseType {
 }
 
 /// Renders the "Next: solidspec ..." hint from an `ArtifactGraph::first_ready`
-/// result. `ship` is deliberately excluded from every `PHASES*` list above —
+/// result. `ship` is deliberately excluded from `ALL_PHASES` —
 /// it's always a separate top-level command, never a phase `solidspec
 /// continue`/`pipeline` executes — so a `first_ready` hit on `ship` must be
 /// pointed at `solidspec ship` directly rather than `solidspec continue`
@@ -250,6 +179,11 @@ pub fn next_step_hint(next: Option<&super::artifact_graph::ArtifactNode>) -> Str
         // `continue` can't write the code itself, so name the step that does.
         Some(node) if phase_type(&node.id) == PhaseType::Handoff => format!(
             "Next: run /solidspec-{0} in your AI agent, then: solidspec continue   (next phase: {0})",
+            node.id
+        ),
+        Some(node) if is_custom_artifact(&node.id) => format!(
+            "Next: write {} (this schema's own '{}' artifact), then: solidspec continue",
+            node.generates.join(", "),
             node.id
         ),
         Some(node) => format!("Next: solidspec continue   (next phase: {})", node.id),
@@ -293,31 +227,99 @@ mod next_step_hint_tests {
     }
 }
 
-/// The narrative/execution-order phase list for a schema name — the same
-/// order `execute_phase`/`filter_phases` run phases in, as opposed to
-/// `ArtifactGraph::topological_order`'s merely-DAG-valid order (which can
-/// (and for `spec-driven` does) interleave `analyze`/`review` before
-/// `tasks`/`implement` since they only declare `requires: ["spec"]`).
+/// Every phase `execute_phase` can run, in the order they make sense in.
 /// `ship` is deliberately excluded — see `next_step_hint`'s doc comment.
-pub fn phases_for_schema(schema: &str) -> &'static [&'static str] {
-    match schema {
-        "intent-driven" => PHASES_IDSD,
-        "apex-driven" => PHASES_APEX,
-        "intent-apex" => PHASES_APEX_IDSD,
-        "tdd-driven" => PHASES_TDD,
-        "minimal" => PHASES_MINIMAL,
-        "security-first" => PHASES_SECURITY_FIRST,
-        _ => PHASES, // spec-driven, custom, unknown
+const ALL_PHASES: &[&str] = &[
+    "intent",
+    "specify",
+    "clarify",
+    "plan",
+    "security-review",
+    "tasks",
+    "tests",
+    "tdd-tests",
+    "implement",
+    "apex",
+    "tdd-refactor",
+    "evidence",
+    "analyze",
+    "review",
+];
+
+/// The phases a schema runs, in narrative/execution order: those it declares
+/// an artifact for, in `ALL_PHASES` order, moved only where its own `requires`
+/// demand it.
+///
+/// This isn't `ArtifactGraph::topological_order`, which is merely DAG-valid:
+/// for `spec-driven` it can place `analyze`/`review` before
+/// `tasks`/`implement`, since they only declare `requires: ["spec"]`.
+///
+/// Artifacts that match no phase (a custom schema's own) aren't included: see
+/// `custom_artifacts`.
+pub fn phases_for_graph(graph: &ArtifactGraph) -> Vec<&'static str> {
+    let mut remaining: Vec<&'static str> = ALL_PHASES
+        .iter()
+        .copied()
+        .filter(|phase| graph.get(schema_artifact_id(phase)).is_some())
+        .collect();
+    let mut ordered = Vec::new();
+    while !remaining.is_empty() {
+        let next = remaining
+            .iter()
+            .position(|phase| {
+                !remaining.iter().any(|other| {
+                    other != phase
+                        && requires(graph, schema_artifact_id(phase), schema_artifact_id(other))
+                })
+            })
+            // A graph has no cycles, so some phase is always free.
+            .unwrap_or(0);
+        ordered.push(remaining.remove(next));
     }
+    ordered
 }
 
-/// Filter phases by --from and --to range for the given schema.
+/// Whether artifact `id` needs `other`, directly or through other artifacts.
+fn requires(graph: &ArtifactGraph, id: &str, other: &str) -> bool {
+    graph.get(id).is_some_and(|node| {
+        node.requires
+            .iter()
+            .any(|required| required == other || requires(graph, required, other))
+    })
+}
+
+/// Whether `artifact_id` is a schema's own artifact, which no phase produces.
+fn is_custom_artifact(artifact_id: &str) -> bool {
+    artifact_id != "ship"
+        && !ALL_PHASES
+            .iter()
+            .any(|phase| schema_artifact_id(phase) == artifact_id)
+}
+
+/// The artifacts of a schema that the pipeline can't produce, sorted.
+pub fn custom_artifacts(graph: &ArtifactGraph) -> Vec<&str> {
+    let mut ids: Vec<&str> = graph
+        .nodes
+        .keys()
+        .map(String::as_str)
+        .filter(|id| is_custom_artifact(id))
+        .collect();
+    ids.sort_unstable();
+    ids
+}
+
+/// Filter a schema's phases (`phases_for_graph`) by --from and --to range.
 pub fn filter_phases(
-    schema: &str,
+    all: &[&'static str],
     from: Option<&str>,
     to: Option<&str>,
 ) -> Result<Vec<&'static str>> {
-    let all: &[&str] = phases_for_schema(schema);
+    if all.is_empty() {
+        anyhow::bail!(
+            "This schema declares none of the artifacts the pipeline can produce: {}",
+            ALL_PHASES.join(", ")
+        );
+    }
     let from_idx = if let Some(f) = from {
         all.iter().position(|p| *p == f).ok_or_else(|| {
             anyhow::anyhow!("Unknown phase '{}'. Valid phases: {}", f, all.join(", "))
@@ -407,6 +409,107 @@ pub fn write_log(feature_dir: &Path, feature_name: &str, results: &[PhaseResult]
 mod tests {
     use super::*;
     use tempfile::TempDir;
+
+    /// `super::filter_phases` for a built-in schema by name.
+    fn filter_phases(
+        schema: &str,
+        from: Option<&str>,
+        to: Option<&str>,
+    ) -> Result<Vec<&'static str>> {
+        super::filter_phases(&phases_for_graph(&graph_for(schema)), from, to)
+    }
+
+    #[test]
+    fn every_builtin_schema_runs_its_phases_in_narrative_order() {
+        let expected: &[(&str, &[&str])] = &[
+            (
+                "spec-driven",
+                &[
+                    "specify",
+                    "clarify",
+                    "plan",
+                    "tasks",
+                    "tests",
+                    "implement",
+                    "analyze",
+                    "review",
+                ],
+            ),
+            (
+                "intent-driven",
+                &[
+                    "intent",
+                    "specify",
+                    "clarify",
+                    "plan",
+                    "tasks",
+                    "tests",
+                    "implement",
+                    "evidence",
+                    "analyze",
+                    "review",
+                ],
+            ),
+            (
+                "apex-driven",
+                &[
+                    "specify", "clarify", "plan", "tasks", "tests", "apex", "analyze", "review",
+                ],
+            ),
+            (
+                "intent-apex",
+                &[
+                    "intent", "specify", "clarify", "plan", "tasks", "tests", "apex", "evidence",
+                    "analyze", "review",
+                ],
+            ),
+            (
+                "tdd-driven",
+                &[
+                    "specify",
+                    "clarify",
+                    "plan",
+                    "tasks",
+                    "tdd-tests",
+                    "implement",
+                    "tdd-refactor",
+                    "analyze",
+                    "review",
+                ],
+            ),
+            ("minimal", &["specify", "plan", "tasks", "implement"]),
+            (
+                "security-first",
+                &["specify", "plan", "security-review", "tasks", "implement"],
+            ),
+        ];
+        for (schema, phases) in expected {
+            assert_eq!(&phases_for_graph(&graph_for(schema)), phases, "{schema}");
+            assert!(custom_artifacts(&graph_for(schema)).is_empty(), "{schema}");
+        }
+        assert_eq!(expected.len(), crate::core::schema::builtin::names().len());
+    }
+
+    #[test]
+    fn a_custom_schema_runs_the_phases_it_declares_in_the_order_it_requires() {
+        let yaml = r#"
+name: x
+version: "1"
+artifacts:
+  - { id: spec, generates: [spec.md] }
+  - { id: review, generates: [review-report.md], requires: [spec] }
+  - { id: design, generates: [design.md], requires: [review] }
+  - { id: plan, generates: [plan.md], requires: [design] }
+"#;
+        let graph = crate::core::schema::WorkflowSchema::parse(yaml)
+            .unwrap()
+            .into_graph()
+            .unwrap();
+        // plan needs review only through the custom design artifact.
+        assert_eq!(phases_for_graph(&graph), ["specify", "review", "plan"]);
+        assert_eq!(custom_artifacts(&graph), ["design"]);
+        assert!(next_step_hint(graph.get("design")).contains("write design.md"));
+    }
 
     /// Build the artifact graph for a built-in schema, for should_skip tests.
     fn graph_for(schema_name: &str) -> ArtifactGraph {

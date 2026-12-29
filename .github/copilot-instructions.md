@@ -76,7 +76,7 @@ Each `src/cli/` file maps 1-to-1 to a subcommand. Never add business logic there
 
 - Max 2 directory levels under `src/`
 - `mod.rs` re-exports public symbols; sub-files are focused on a single concern
-- `src/core/` modules: `spec_parser`, `task_generator`, `test_generator`, `constitution`, `analyzer`, `review`, `git`, `feature`, `errors`, `token`, `vscode`, `pipeline`, `artifact_graph` (DAG engine, Kahn's algorithm), `schema` (workflow schema loading, 3-level resolution), `change` (delta spec parser, archive merge)
+- `src/core/` modules: `spec_parser`, `task_generator`, `test_generator`, `constitution`, `analyzer`, `review`, `git`, `feature`, `errors`, `token`, `vscode`, `pipeline`, `artifact_graph` (DAG engine, Kahn's algorithm), `schema` (workflow schema loading: project-local, then built-in), `change` (delta spec parser, archive merge)
 
 ## Documentation
 
