@@ -145,11 +145,19 @@ impl ArtifactGraph {
     /// is ready (everything done, or everything blocked — the latter would
     /// mean a broken schema, since a fresh graph always has at least one
     /// no-dependency artifact ready).
+    ///
+    /// `ship` is never suggested while `implement` is unfinished: schemas
+    /// declare it as requiring only `analyze` and `review`, which can both be
+    /// done before any code is written.
     pub fn first_ready(&self, states: &HashMap<String, ArtifactState>) -> Option<&ArtifactNode> {
         let order = self.topological_order().ok()?;
-        order
-            .into_iter()
-            .find(|node| states.get(&node.id) == Some(&ArtifactState::Ready))
+        let implement_pending = states
+            .get("implement")
+            .is_some_and(|state| *state != ArtifactState::Done);
+        order.into_iter().find(|node| {
+            states.get(&node.id) == Some(&ArtifactState::Ready)
+                && !(implement_pending && node.id == "ship")
+        })
     }
 
     /// Determine the state of each artifact given a set of completed artifact IDs.
@@ -184,7 +192,13 @@ impl ArtifactGraph {
     pub fn detect_completion(&self, feature_dir: &Path) -> HashSet<String> {
         self.nodes
             .iter()
-            .filter(|(_, node)| Self::generates_present(node, feature_dir))
+            .filter(|(id, node)| {
+                Self::generates_present(node, feature_dir)
+                    // `implement` declares tasks.md, which already exists once
+                    // `tasks` ran: only its checkboxes tell whether the work
+                    // is done.
+                    && (id.as_str() != "implement" || all_tasks_checked(feature_dir))
+            })
             .map(|(id, _)| id.clone())
             .collect()
     }
@@ -222,6 +236,12 @@ impl ArtifactGraph {
             }
         })
     }
+}
+
+/// True when `tasks.md` exists and has no open `- [ ] T...` task left.
+pub fn all_tasks_checked(feature_dir: &Path) -> bool {
+    std::fs::read_to_string(feature_dir.join("tasks.md"))
+        .is_ok_and(|content| !content.contains("- [ ] T"))
 }
 
 /// Match a file name against a simple glob pattern where `*` matches any
@@ -800,6 +820,38 @@ mod tests {
         assert!(ids.contains("implement"));
         assert!(ids.contains("analyze"));
         assert!(ids.contains("review"));
+    }
+
+    #[test]
+    fn implement_is_complete_only_once_every_task_is_checked() {
+        let dir = TempDir::new().unwrap();
+        for file in [
+            "spec.md",
+            "plan.md",
+            "analysis-report.md",
+            "review-report.md",
+        ] {
+            std::fs::write(dir.path().join(file), "x").unwrap();
+        }
+        let schema =
+            crate::core::schema::WorkflowSchema::parse(crate::core::schema::builtin::SPEC_DRIVEN)
+                .unwrap();
+        let graph = schema.into_graph().unwrap();
+        std::fs::create_dir(dir.path().join("tests")).unwrap();
+        std::fs::write(dir.path().join("tests/a.txt"), "x").unwrap();
+
+        std::fs::write(dir.path().join("tasks.md"), "- [x] T001 a\n- [ ] T002 b\n").unwrap();
+        let completed = graph.detect_completion(dir.path());
+        assert!(completed.contains("tasks"));
+        assert!(!completed.contains("implement"));
+        let states = graph.compute_states(&completed);
+        assert_eq!(graph.first_ready(&states).unwrap().id, "implement");
+
+        std::fs::write(dir.path().join("tasks.md"), "- [x] T001 a\n- [x] T002 b\n").unwrap();
+        let completed = graph.detect_completion(dir.path());
+        assert!(completed.contains("implement"));
+        let states = graph.compute_states(&completed);
+        assert_eq!(graph.first_ready(&states).unwrap().id, "ship");
     }
 
     #[test]

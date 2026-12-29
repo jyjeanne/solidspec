@@ -626,3 +626,121 @@ fn pipeline_refreshes_the_knowledge_graph_after_tdd_refactor_too() {
             .exists()
     );
 }
+
+#[test]
+fn continue_adds_a_missing_intent_to_the_same_feature() {
+    let dir = TempDir::new().unwrap();
+    std::fs::create_dir_all(dir.path().join(".claude")).unwrap();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+            .success();
+    };
+    run(&["init", "--here", "--no-git", "--schema", "intent-driven"]);
+    run(&["specify", "User login"]);
+    run(&["continue", "--no-agent"]);
+
+    let features: Vec<_> = std::fs::read_dir(dir.path().join("specs"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    assert_eq!(features, ["001-user-login"]);
+    assert!(dir.path().join("specs/001-user-login/intent.md").exists());
+}
+
+/// Set up a project whose default agent is a fake `gemini` CLI, built from
+/// `source`, and return it with the PATH that finds the fake first.
+/// On Windows the CLI is reached through an npm-style `.cmd` shim.
+fn project_with_fake_agent(source: &str) -> (TempDir, std::ffi::OsString) {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let bin = root.join("fake-bin");
+    std::fs::create_dir_all(bin.join("pkg")).unwrap();
+    std::fs::create_dir_all(root.join(".gemini")).unwrap();
+
+    std::fs::write(bin.join("agent.rs"), source).unwrap();
+    let exe = if cfg!(windows) {
+        std::fs::write(
+            bin.join("gemini.cmd"),
+            "@ECHO off\r\nSET dp0=%~dp0\r\n\"%dp0%\\pkg\\gemini.exe\"   %*\r\n",
+        )
+        .unwrap();
+        bin.join("pkg/gemini.exe")
+    } else {
+        bin.join("gemini")
+    };
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let built = std::process::Command::new(rustc)
+        .arg(bin.join("agent.rs"))
+        .arg("-o")
+        .arg(&exe)
+        .status()
+        .unwrap();
+    assert!(built.success());
+
+    let mut paths = vec![bin];
+    paths.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
+    let path = std::env::join_paths(paths).unwrap();
+
+    Command::cargo_bin("solidspec")
+        .unwrap()
+        .args(["init", "--here", "--no-git", "--agent", "gemini"])
+        .current_dir(root)
+        .assert()
+        .success();
+    let config = root.join("solidspec.toml");
+    let content = std::fs::read_to_string(&config).unwrap();
+    std::fs::write(
+        &config,
+        content.replace("default_agent = \"claude\"", "default_agent = \"gemini\""),
+    )
+    .unwrap();
+    (dir, path)
+}
+
+#[test]
+fn agent_cli_receives_the_whole_multi_line_prompt() {
+    // On Windows, a .cmd shim can't be given multi-line arguments at all.
+    let (dir, path) = project_with_fake_agent(
+        r#"fn main() {
+            let args: Vec<String> = std::env::args().skip(1).collect();
+            std::fs::write("agent-args.txt", args.join("\n<arg>\n")).unwrap();
+        }"#,
+    );
+    Command::cargo_bin("solidspec")
+        .unwrap()
+        .args(["pipeline", "--new", "User login", "--only", "specify"])
+        .arg("--auto")
+        .env("PATH", path)
+        .current_dir(dir.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Agent done"));
+
+    let args = std::fs::read_to_string(dir.path().join("agent-args.txt")).unwrap();
+    assert!(args.starts_with("-p\n<arg>\n"), "{args}");
+    assert!(args.contains("Feature: User login\n"), "{args}");
+    assert!(args.contains("Mandatory Verification Checklist"), "{args}");
+}
+
+#[test]
+fn failed_agent_is_logged_as_failed_and_exits_non_zero() {
+    let (dir, path) = project_with_fake_agent("fn main() { std::process::exit(3) }");
+    Command::cargo_bin("solidspec")
+        .unwrap()
+        .args(["pipeline", "--new", "User login", "--to", "plan", "--auto"])
+        .env("PATH", path)
+        .current_dir(dir.path())
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("specify, plan"));
+
+    let log =
+        std::fs::read_to_string(dir.path().join("specs/001-user-login/pipeline-log.md")).unwrap();
+    assert!(log.contains("| specify | gemini | failed |"), "{log}");
+    assert!(log.contains("| plan | gemini | failed |"), "{log}");
+}

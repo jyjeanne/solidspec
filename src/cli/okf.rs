@@ -17,6 +17,11 @@ pub enum OkfCommands {
         /// Bundle output directory
         #[arg(long, default_value = okf::DEFAULT_BUNDLE_DIR)]
         output: PathBuf,
+
+        /// Delete the files of concepts that are gone from the source,
+        /// including any notes added to them by hand
+        #[arg(long)]
+        prune: bool,
     },
     /// Validate that a directory is a conformant OKF bundle
     Validate {
@@ -32,13 +37,17 @@ pub enum OkfCommands {
 
 pub fn run(cmd: OkfCommands) -> Result<()> {
     match cmd {
-        OkfCommands::Generate { path, output } => generate(&path, &output),
+        OkfCommands::Generate {
+            path,
+            output,
+            prune,
+        } => generate(&path, &output, prune),
         OkfCommands::Validate { bundle, ci } => validate(&bundle, ci),
     }
 }
 
-fn generate(path: &Path, output: &Path) -> Result<()> {
-    let report = okf::generate(path, output)?;
+fn generate(path: &Path, output: &Path, prune: bool) -> Result<()> {
+    let report = okf::generate_with(path, output, prune)?;
 
     println!(
         "Generated {} concept(s) into {} ({} file(s) parsed, {} reused from cache)",
@@ -49,6 +58,9 @@ fn generate(path: &Path, output: &Path) -> Result<()> {
     );
     for (kind, count) in &report.by_kind {
         println!("  {kind:?}\t{count}");
+    }
+    for warning in &report.warnings {
+        println!("Warning: {warning}");
     }
     Ok(())
 }

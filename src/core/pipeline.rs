@@ -155,11 +155,7 @@ pub fn should_skip(phase: &str, feature_dir: &Path, force: bool, graph: &Artifac
             if !tasks_path.exists() {
                 return true;
             }
-            if let Ok(content) = std::fs::read_to_string(&tasks_path) {
-                content.matches("- [ ] T").count() == 0
-            } else {
-                true
-            }
+            super::artifact_graph::all_tasks_checked(feature_dir)
         }
         "analyze" => false, // never skipped
         "apex" => {
@@ -211,6 +207,12 @@ pub fn phase_type(phase: &str) -> PhaseType {
 pub fn next_step_hint(next: Option<&super::artifact_graph::ArtifactNode>) -> String {
     match next {
         Some(node) if node.id == "ship" => "Next: solidspec ship".to_string(),
+        // `continue` can't write the code itself, so name the step that does.
+        Some(node) if node.id == "implement" => {
+            "Next: run /solidspec-implement in your AI agent, then: solidspec continue   \
+             (next phase: implement)"
+                .to_string()
+        }
         Some(node) => format!("Next: solidspec continue   (next phase: {})", node.id),
         None => "Next: solidspec ship".to_string(),
     }

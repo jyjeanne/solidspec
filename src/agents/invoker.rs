@@ -1,4 +1,5 @@
-use std::path::Path;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -190,7 +191,7 @@ pub enum InvokeResult {
 /// Shared by [`invoke_agent`], [`invoke_agent_with_prompt`], and [`supports_cli`]
 /// so the unknown-agent / no-CLI-support / binary-not-found checks live in one
 /// place instead of being repeated at each call site.
-fn resolve_agent_cli(agent_id: &str) -> Result<(&'static AgentConfig, std::path::PathBuf), String> {
+fn resolve_agent_cli(agent_id: &str) -> Result<(&'static AgentConfig, PathBuf), String> {
     let agent = find_agent(agent_id).ok_or_else(|| format!("Unknown agent '{agent_id}'"))?;
 
     if agent.cli_binary.is_empty() {
@@ -230,9 +231,81 @@ pub fn invoke_agent(
     match run_agent_cli(agent, &binary_path, &prompt, project_root) {
         Ok(output) => InvokeResult::Success { output },
         Err(e) => InvokeResult::Failed {
-            error: format!("{e}"),
+            error: format!("{e:#}"),
         },
     }
+}
+
+/// Start building the command for an agent CLI.
+///
+/// On Windows, npm installs CLIs as `.cmd` shims, and Rust refuses to pass
+/// multi-line arguments to batch files ("batch file arguments are invalid").
+/// Every phase prompt is multi-line, so run what the shim points to instead.
+fn agent_command(binary_path: &Path) -> Command {
+    match resolve_npm_shim(binary_path) {
+        Some((program, args)) => {
+            let mut cmd = Command::new(program);
+            cmd.args(args);
+            cmd
+        }
+        None => Command::new(binary_path),
+    }
+}
+
+/// Read an npm/pnpm `.cmd` shim and return the program it runs, with the
+/// arguments that come before the user's own. `None` when `path` isn't such
+/// a shim.
+///
+/// The shim's last `%*` line is either `"%dp0%\pkg\cli.exe" %*` or
+/// `"%_prog%" [node flags] "%dp0%\pkg\cli.js" %*`, with `_prog` set to node.
+fn resolve_npm_shim(path: &Path) -> Option<(PathBuf, Vec<OsString>)> {
+    let extension = path.extension()?.to_str()?;
+    if !extension.eq_ignore_ascii_case("cmd") && !extension.eq_ignore_ascii_case("bat") {
+        return None;
+    }
+    let content = std::fs::read_to_string(path).ok()?;
+    let line = content.lines().rev().find(|line| line.contains("%*"))?;
+    let head = line[..line.rfind("%*")?].trim_end().strip_suffix('"')?;
+    let (before, target) = head.rsplit_once('"')?;
+    let relative = target
+        .strip_prefix("%dp0%")
+        .or_else(|| target.strip_prefix("%~dp0"))?;
+    if relative.contains('%') {
+        return None;
+    }
+
+    let dir = path.parent()?;
+    let mut script = dir.to_path_buf();
+    script.extend(relative.split(['\\', '/']).filter(|part| !part.is_empty()));
+    if !script.is_file() {
+        return None;
+    }
+    if script
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("exe"))
+    {
+        return Some((script, Vec::new()));
+    }
+
+    let unquoted = before.rsplit('"').next().unwrap_or(before);
+    let runs_node =
+        content.contains("_prog=node") || unquoted.split_whitespace().any(|word| word == "node");
+    if !runs_node {
+        return None;
+    }
+    let local_node = dir.join("node.exe");
+    let node = if local_node.is_file() {
+        local_node
+    } else {
+        find_binary("node")?
+    };
+    let mut args: Vec<OsString> = unquoted
+        .split_whitespace()
+        .filter(|word| word.starts_with('-'))
+        .map(OsString::from)
+        .collect();
+    args.push(script.into_os_string());
+    Some((node, args))
 }
 
 /// Execute the agent CLI process with the given prompt.
@@ -242,7 +315,7 @@ fn run_agent_cli(
     prompt: &str,
     working_dir: &Path,
 ) -> Result<String> {
-    let mut cmd = Command::new(binary_path);
+    let mut cmd = agent_command(binary_path);
     cmd.current_dir(working_dir);
     build_agent_args(&mut cmd, agent, prompt);
 
@@ -330,7 +403,7 @@ fn run_agent_cli_capture(
     use std::io::Read;
     use std::process::Stdio;
 
-    let mut cmd = Command::new(binary_path);
+    let mut cmd = agent_command(binary_path);
     cmd.current_dir(working_dir);
     cmd.stdout(Stdio::piped());
     build_agent_args(&mut cmd, agent, prompt);
@@ -386,7 +459,7 @@ pub fn invoke_agent_with_prompt(
     match run_agent_cli_capture(agent, &binary_path, prompt, project_root, timeout_secs) {
         Ok(output) => InvokeResult::Success { output },
         Err(e) => InvokeResult::Failed {
-            error: format!("{e}"),
+            error: format!("{e:#}"),
         },
     }
 }
@@ -490,6 +563,53 @@ mod tests {
             matches!(result, InvokeResult::NotAvailable { .. }),
             "expected NotAvailable for agent with no CLI binary"
         );
+    }
+
+    #[test]
+    fn npm_shim_to_an_exe_resolves_to_that_exe() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let exe = dir.path().join("node_modules").join("cli.exe");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, "").unwrap();
+        let shim = dir.path().join("claude.cmd");
+        std::fs::write(
+            &shim,
+            "@ECHO off\r\nSET dp0=%~dp0\r\n\"%dp0%\\node_modules\\cli.exe\"   %*\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(resolve_npm_shim(&shim), Some((exe, vec![])));
+    }
+
+    #[test]
+    fn npm_shim_to_a_node_script_keeps_the_node_flags() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let script = dir.path().join("node_modules").join("cli.js");
+        std::fs::create_dir_all(script.parent().unwrap()).unwrap();
+        std::fs::write(&script, "").unwrap();
+        let node = dir.path().join("node.exe");
+        std::fs::write(&node, "").unwrap();
+        let shim = dir.path().join("gemini.cmd");
+        std::fs::write(
+            &shim,
+            "@ECHO off\r\nSET \"_prog=node\"\r\nendLocal & goto #_undefined_# 2>NUL || \
+             title %COMSPEC% & \"%_prog%\" --no-warnings \"%dp0%\\node_modules\\cli.js\" %*\r\n",
+        )
+        .unwrap();
+
+        assert_eq!(
+            resolve_npm_shim(&shim),
+            Some((node, vec!["--no-warnings".into(), script.into()]))
+        );
+    }
+
+    #[test]
+    fn other_binaries_and_batch_files_are_not_treated_as_npm_shims() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let batch = dir.path().join("tool.cmd");
+        std::fs::write(&batch, "@echo off\r\necho hello %*\r\n").unwrap();
+        assert_eq!(resolve_npm_shim(&batch), None);
+        assert_eq!(resolve_npm_shim(&dir.path().join("claude")), None);
     }
 
     #[test]

@@ -130,6 +130,7 @@ pub fn run(
     // The specify phase will create it with the correct numbering.
 
     let mut results: Vec<pipeline::PhaseResult> = Vec::new();
+    let mut failed_phases: Vec<&str> = Vec::new();
 
     for (i, phase) in phases.iter().enumerate() {
         let agent = root_config.pipeline.agent_for_phase(phase, default_agent);
@@ -185,6 +186,19 @@ pub fn run(
         let elapsed_ms = start.elapsed().as_millis() as u64;
 
         match result {
+            // The agent failed under --auto, but its scaffold was written:
+            // keep going, and report the failure in the log and exit code.
+            Err(e) if e.is::<AgentFailed>() => {
+                println!("    ✗ {e}");
+                failed_phases.push(phase);
+                results.push(pipeline::PhaseResult {
+                    name: phase.to_string(),
+                    agent,
+                    status: pipeline::PhaseStatus::Failed,
+                    duration_ms: elapsed_ms,
+                    output: e.to_string(),
+                });
+            }
             Ok(output) => {
                 let status = if ptype == pipeline::PhaseType::Handoff {
                     pipeline::PhaseStatus::Handoff
@@ -204,21 +218,6 @@ pub fn run(
                     duration_ms: elapsed_ms,
                     output,
                 });
-
-                // After intent or specify with --new, re-detect the actual feature dir
-                // (both commands create the dir with their own numbering).
-                // Resolve by the new feature's numeric prefix — full resolution honors
-                // SOLIDSPEC_FEATURE and the current git branch, which can point at a
-                // DIFFERENT feature (e.g. when branch creation failed) and would make
-                // later phases overwrite that feature's artifacts.
-                if (*phase == "intent" || *phase == "specify")
-                    && is_new
-                    && let Some(ref prefix) = new_feature_prefix
-                {
-                    feature_dir_name =
-                        feature::find_feature_dir_by_prefix(&project_root.join("specs"), prefix)?;
-                    feature_dir = project_root.join("specs").join(&feature_dir_name);
-                }
             }
             Err(e) => {
                 println!("    ✗ FAILED: {e}");
@@ -236,11 +235,36 @@ pub fn run(
                 anyhow::bail!("Pipeline stopped at phase '{}': {e}", phase);
             }
         }
+
+        // After intent or specify with --new, re-detect the actual feature dir
+        // (both commands create the dir with their own numbering).
+        // Resolve by the new feature's numeric prefix — full resolution honors
+        // SOLIDSPEC_FEATURE and the current git branch, which can point at a
+        // DIFFERENT feature (e.g. when branch creation failed) and would make
+        // later phases overwrite that feature's artifacts.
+        if (*phase == "intent" || *phase == "specify")
+            && is_new
+            && let Some(ref prefix) = new_feature_prefix
+        {
+            feature_dir_name =
+                feature::find_feature_dir_by_prefix(&project_root.join("specs"), prefix)?;
+            feature_dir = project_root.join("specs").join(&feature_dir_name);
+        }
     }
 
     // Write pipeline log
     if feature_dir.exists() {
         pipeline::write_log(&feature_dir, &feature_dir_name, &results)?;
+    }
+
+    if !failed_phases.is_empty() {
+        println!("\nLog: specs/{feature_dir_name}/pipeline-log.md");
+        anyhow::bail!(
+            "The AI agent failed in {} phase(s): {}. Their files may still hold scaffold content.\n  \
+             Fix: run /solidspec-<phase> {feature_dir_name} in your agent for each of them.",
+            failed_phases.len(),
+            failed_phases.join(", ")
+        );
     }
 
     let agent_list: Vec<String> = {
@@ -270,6 +294,12 @@ pub fn run(
 
     Ok(())
 }
+
+/// An agent CLI that ran and failed under `--auto`, as opposed to an error
+/// that has to stop the pipeline.
+#[derive(Debug, thiserror::Error)]
+#[error("Agent failed: {0}")]
+struct AgentFailed(String);
 
 /// Agent execution mode for the pipeline.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -339,6 +369,9 @@ fn refresh_knowledge_graph(project_root: &std::path::Path) {
     match crate::core::okf::refresh_if_present(project_root) {
         None => {} // no bundle for this project — nothing to refresh, stay silent
         Some(Ok(report)) => {
+            for warning in &report.warnings {
+                println!("    Warning: {warning}");
+            }
             println!(
                 "    ↻ Knowledge graph refreshed: {} concept(s) in {}/",
                 report.total_concepts,
@@ -366,7 +399,10 @@ fn execute_phase(
     match phase {
         "intent" => {
             let desc = new_desc.unwrap_or(feature_dir_name);
-            crate::cli::intent::run(desc, None)?;
+            // Resuming a feature that has no intent.md yet: add it there
+            // instead of creating a second feature.
+            let existing = feature_dir.exists().then_some(feature_dir_name);
+            crate::cli::intent::run(desc, existing)?;
             Ok("intent.md created".into())
         }
         "specify" => {
@@ -575,6 +611,7 @@ fn invoke_or_handoff(
                 std::io::stdin().read_line(&mut input)?;
             } else {
                 println!("    [auto] Continuing despite agent failure");
+                return Err(AgentFailed(error).into());
             }
             Ok(())
         }

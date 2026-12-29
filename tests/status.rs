@@ -2,6 +2,8 @@ use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
+mod common;
+
 #[test]
 fn status_shows_artifacts_after_pipeline_scaffold() {
     let dir = TempDir::new().unwrap();
@@ -134,4 +136,51 @@ artifacts:
         .stderr(predicate::str::contains("dependency graph"))
         .stdout(predicate::str::contains("spec"))
         .stdout(predicate::str::contains("plan"));
+}
+
+#[test]
+fn unchecked_tasks_keep_implement_open_and_do_not_suggest_ship() {
+    for schema in ["minimal", "spec-driven"] {
+        let dir = common::init_project();
+        let run = |args: &[&str]| {
+            let output = common::solidspec()
+                .args(args)
+                .env_remove("SOLIDSPEC_FEATURE")
+                .current_dir(dir.path())
+                .assert()
+                .success()
+                .get_output()
+                .stdout
+                .clone();
+            String::from_utf8(output).unwrap()
+        };
+        let status = ["status", "--schema", schema];
+        let implement_line = |text: &str| {
+            text.lines()
+                .find(|line| line.contains(" implement "))
+                .unwrap()
+                .to_string()
+        };
+
+        let scaffold = run(&[
+            "pipeline",
+            "--new",
+            "User login",
+            "--auto",
+            "--no-agent",
+            "--schema",
+            schema,
+        ]);
+        assert!(scaffold.contains("next phase: implement"), "{scaffold}");
+        let before = run(&status);
+        assert!(implement_line(&before).contains("ready"), "{before}");
+        assert!(!before.contains("Next: solidspec ship"), "{before}");
+
+        let tasks = common::first_feature_dir(dir.path()).join("tasks.md");
+        let content = std::fs::read_to_string(&tasks).unwrap();
+        std::fs::write(&tasks, content.replace("- [ ]", "- [x]")).unwrap();
+        let after = run(&status);
+        assert!(implement_line(&after).contains("done"), "{after}");
+        assert!(after.contains("Next: solidspec ship"), "{after}");
+    }
 }
