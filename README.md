@@ -62,6 +62,10 @@ Not published to crates.io yet — SolidSpec vendors [okf-rs](https://github.com
 
 Download `solidspec-x86_64-pc-windows-msvc.zip` from the [latest release](https://github.com/jyjeanne/solidspec/releases/latest), extract it, and add the folder to your `PATH` — see below.
 
+### Updating
+
+After updating SolidSpec, run `solidspec upgrade` in each project to refresh its templates and agent commands. [CHANGELOG.md](CHANGELOG.md) lists what changed.
+
 <details>
 <summary>Build from source, or manual PATH setup</summary>
 
@@ -109,11 +113,8 @@ New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\bin"
 Copy-Item .\target\release\solidspec.exe "$env:USERPROFILE\bin\solidspec.exe"
 
 # 3. Add the directory to the permanent user PATH (takes effect in new shells)
-[Environment]::SetEnvironmentVariable(
-    "PATH",
-    "$env:PATH;$env:USERPROFILE\bin",
-    [EnvironmentVariableTarget]::User
-)
+$userPath = [Environment]::GetEnvironmentVariable("PATH", "User")
+[Environment]::SetEnvironmentVariable("PATH", "$userPath;$env:USERPROFILE\bin", "User")
 ```
 
 **Verify the installation:**
@@ -169,7 +170,7 @@ SolidSpec auto-detects your AI agent (if it has a `.claude/`, `.cursor/`, ... di
 - `specs/` &mdash; where feature artifacts live
 - `solidspec.toml` &mdash; project configuration, including which workflow schema this project defaults to (`minimal` unless you pass `--schema`, e.g. `solidspec init --here --schema spec-driven`)
 - Slash commands in your agent's native format: `/spcx:<schema>:new`/`:apply`/`:finalise` for every built-in workflow, reduced-schema-name namespaced (`/spcx:min:new`, `/spcx:sdd:apply`, `/spcx:tdd:finalise`, ...), plus `/spcx:explore` always — three-segment `<namespace>:<domain>:<action>` naming in Claude Code — see [Workflows and Methodologies](#workflows-and-methodologies) below for what each schema covers
-- On an existing codebase (anything already in the directory besides the files above): a native knowledge-graph bundle at `.solidspec/knowledge/` and an `okf` MCP server entry in `.mcp.json`, so agents can query the codebase instead of re-reading it cold — skipped on a fresh empty directory; run `solidspec okf generate` yourself later if you add code first and want it sooner. Once a bundle exists, `solidspec pipeline`/`go`/`continue` refresh it automatically right after every code-writing handoff (`implement`, `apex`, `tdd-tests`, `tdd-refactor` — whichever your schema uses), so it never goes stale — `solidspec analyze` cross-checks `tasks.md` against it (see below)
+- On an existing codebase (anything already in the directory besides the files above): a native knowledge-graph bundle at `.solidspec/knowledge/` and an `okf` MCP server entry in `.mcp.json`, so agents can query the codebase instead of re-reading it cold — skipped on a fresh empty directory; run `solidspec okf generate` yourself later if you add code first and want it sooner. Once a bundle exists, `solidspec pipeline`/`go`/`continue` refresh it automatically right after every code-writing handoff (`implement`, `apex`, `tdd-tests`, `tdd-refactor` — whichever your schema uses), to keep it current — `solidspec analyze` cross-checks `tasks.md` against it (see below)
 
 ### 2. Describe your feature
 
@@ -185,8 +186,10 @@ This scaffolds and fills in every artifact through the implement handoff for you
 
 ```
 /spcx:min:apply       # implement the tasks
-/spcx:min:finalise    # validate, review, and get a SHIP/HOLD decision
+/spcx:min:finalise    # confirm that everything is done
 ```
+
+`minimal` ends at the implementation. For a review, run `solidspec ship` from the terminal to get a SHIP/HOLD decision, or use a schema that includes one: `/spcx:sdd:finalise` analyzes, reviews and ships.
 
 Or from the terminal: `solidspec continue` to resume at whatever's next, `solidspec status` any time to see where things stand.
 
@@ -437,8 +440,10 @@ solidspec pipeline --new "Allow users to manage tasks" --schema intent-driven --
 Or step by step:
 
 ```bash
+solidspec init --here --schema intent-driven
 solidspec intent "Allow users to manage tasks"
-solidspec specify "Task manager with CRUD and local persistence"
+# Adds spec.md to feature 001 ('solidspec specify' would start a new feature)
+solidspec pipeline 001 --only specify --no-agent
 solidspec plan 001
 solidspec tasks 001
 solidspec tests 001
@@ -543,14 +548,14 @@ The security lane enforces an **unconditional block** on any `CRITICAL` finding,
 
 ### Score extraction
 
-Each lane prompt instructs the agent to end its response with `SCORE: N` (0–100). The last `SCORE:` match wins. If the agent omits the score line, a fallback counts `SEVERITY: LEVEL` keywords and applies the penalty formula: `100 - 10×CRITICAL - 5×HIGH - 2×MEDIUM - 0.5×LOW`.
+Each lane prompt instructs the agent to end its response with `SCORE: N` (0–100). The last `SCORE:` match wins. A reply without a score line (an empty reply, a login or quota message, a review that was cut off) counts as a failed lane, never as a clean one. Findings are read from `SEVERITY:` / `PROBLEM:` / `FIX:` lines, with or without Markdown around them.
 
 `--no-agent` mode runs `solidspec review` heuristics and filters findings to each lane's dimension cluster, so scores are never placeholder zeros — a clean spec scores 100, a flawed one is penalized.
 
 ### HOLD triggers (in priority order)
 
 1. `TimedOut` lane (skip with `--ignore-timeout`)
-2. `Failed` lane (agent crash or not available)
+2. `Failed` lane (agent crash, not available, or a reply without a score)
 3. `CRITICAL` finding in the `security` lane (always blocks)
 4. `CRITICAL` finding in any lane when `block_on_critical = true`
 5. Lane score below its threshold
@@ -742,11 +747,12 @@ You're starting a personal finance tracker. Full structure, test scaffolds, revi
 ```bash
 mkdir finance-tracker && cd finance-tracker
 mkdir .claude
-solidspec init --here
+solidspec init --here --schema spec-driven
 
 solidspec specify "Dashboard showing income, expenses, and monthly balance"
 solidspec plan 001
 solidspec tasks 001
+solidspec tests 001
 # In Claude Code: /solidspec-implement, /solidspec-analyze
 solidspec ship --no-agent    # SHIP/HOLD decision
 ```
@@ -812,14 +818,14 @@ The DAG enforces: `tasks.md` cannot be generated until `security-review.md` exis
 ```bash
 solidspec specify "Checkout with Stripe, subscription billing, refunds"
 solidspec plan 001
-# Plan is reviewed by AI for OWASP Top 10 issues
-solidspec pipeline 001 --from security-review --schema security-first --no-agent
+# Heuristic OWASP Top 10 audit; /solidspec-security-review goes deeper with your agent
+solidspec security-review 001
 # Now check security-review.md: Critical/High findings must be resolved
 solidspec tasks 001 --schema security-first   # Blocked until security-review.md exists
 solidspec implement 001
 ```
 
-`--schema security-first` is required on `solidspec tasks` for the gate to apply unless the project was already initialized with `solidspec init --schema security-first` (which makes it the project's stored default — see `solidspec.toml`'s `[pipeline].schema`). Without either, `tasks` falls back to whatever schema *is* the project's default (`spec-driven` for a pre-existing project, `minimal` for one initialized without `--schema`) — neither has a security-review dependency, so `tasks.md` would be generated regardless of whether `security-review.md` exists.
+`--schema security-first` is only needed when the project wasn't initialized with it: `solidspec init --schema security-first` stores it as the default in `solidspec.toml`. With another schema, `tasks` doesn't wait for `security-review.md`.
 
 ---
 
@@ -828,11 +834,14 @@ solidspec implement 001
 You're building a notification system for a SaaS product. The scope is unclear; stakeholders have varying expectations. You need a traceable record.
 
 ```bash
+solidspec init --here --schema intent-driven
+
 # Capture the WHY before any requirements are written
 solidspec intent "Allow users to receive timely notifications across channels"
 # Fill in intent.md: Goal (one sentence), Constraints, Evidence criteria, Risks
 
-solidspec specify "Real-time notification system with email, push, in-app"
+# Adds spec.md to feature 001 ('solidspec specify' would start a new feature)
+solidspec pipeline 001 --only specify --no-agent
 solidspec plan 001
 solidspec tasks 001
 solidspec tests 001
@@ -967,6 +976,8 @@ Pipeline: 001-todo-api [fully automated]     # All agents have CLI support
 Pipeline: 001-todo-api [mixed mode]          # Some need manual handoff
 Pipeline: 001-todo-api [scaffold-only]       # --no-agent flag used
 ```
+
+With `--auto`, a phase whose agent fails is marked as failed in `pipeline-log.md`, the remaining phases still run, and the command exits with an error. `solidspec continue` tries the failed phases again, without touching files you edited in the meantime.
 
 ---
 
@@ -1233,7 +1244,7 @@ Both commands accept `--dry-run` (print scaffold without writing files) and an o
 | `solidspec preset <cmd>` | Manage presets (`add`, `remove`, `list`, `search`, `info`) |
 | `solidspec extension <cmd>` | Manage extensions (`add`, `remove`, `enable`, `disable`, `list`) |
 | `solidspec okf <cmd>` | Generate/validate an OKF knowledge-graph bundle natively (`generate`, `validate`; `generate --prune` deletes entries for code that no longer exists) — see [`extensions/okf/`](extensions/okf/) |
-| `solidspec upgrade` | Refresh templates + agent commands after update |
+| `solidspec upgrade` | Refresh templates + agent commands after updating SolidSpec (keeps overrides, constitution and specs) |
 | `solidspec completions <shell>` | Generate shell completions (bash, zsh, fish, powershell) |
 | `solidspec check` | Verify system prerequisites |
 
@@ -1311,7 +1322,6 @@ timeout            = 300
 
 | Variable | Description |
 |----------|-------------|
-| `SOLIDSPEC_AI` | Override default AI agent |
 | `SOLIDSPEC_FEATURE` | Override feature detection (skip git/scan) |
 | `GH_TOKEN` | GitHub API authentication |
 
@@ -1343,12 +1353,12 @@ src/
                 trace), fan_out (ship gate), okf (native knowledge-graph generate/validate/refresh)
   agents/       19-agent config table, detection, format translation, registration, CLI invoker,
                 spcx (schema-aware /spcx:* body generator)
-  templates/    Tera rendering + 4-layer resolver (project-local → embedded default)
+  templates/    Tera rendering + 4-layer resolver (overrides → presets → extensions → embedded default)
   presets/      Manifest validation, registry, manager
   extensions/   Manifest, registry, hooks, manager
   config/       TOML configuration handling (RootConfig, ProjectInternalConfig, FanOutConfig)
 schemas/
-  spec-driven/    Default 9-artifact SDD workflow
+  spec-driven/    9-artifact SDD workflow
   minimal/        4-artifact lightweight workflow (the actual `solidspec init` default)
   security-first/ 5-artifact workflow with mandatory OWASP security review
   tdd-driven/     10-artifact AI-TDD workflow (RED-GREEN-REFACTOR)
@@ -1361,7 +1371,6 @@ docs/
   okf-rs-integration-plan.md          Native knowledge-graph integration: what's vendored, what's next
   kg-workflow-vision-gap-analysis.md  Knowledge-graph/workflow architecture review and roadmap
   graph/                              This repo's own OKF knowledge-graph bundle (dogfooded)
-  tdd/                                TDD skill documentation
 ```
 
 ---
