@@ -3,8 +3,8 @@ type: Rust Function
 title: feature_slug
 generated:
   by: okf-rs/0.9.0
-  at: "2026-06-09T18:52:26Z"
-x-okf-rs-source: src/cli/apex.rs#L85-L93
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/cli/apex.rs#L84-L92
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:0b8dcf1ef9447f08e3b05f085f54a548c4362b687213490eb99993266b239f84
 x-okf-rs-body-hash: sha256:9abc17e4086fcd4edb1c8dadab0f8279b00d7f9049e08d7562bcaa0a7a1e4fb1

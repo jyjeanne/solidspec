@@ -3,7 +3,7 @@ type: Rust Method
 title: first_ready
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L154-L163
 x-okf-rs-fingerprint: sha256:73dffc93b9e0ddadeb438068593c56fae5ab28ee8a863f1897f34010cb3571db
 x-okf-rs-body-hash: sha256:27414c3e3481fd05f6cd460ecb864ff2472b883cc78553f92436243355d5cde7

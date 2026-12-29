@@ -3,7 +3,7 @@ type: Rust Method
 title: tests_for_task
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L339-L345
 x-okf-rs-fingerprint: sha256:6e794f3dbf84f057b2058dea4c6bf6d5f34c69b9cb19a935cb0cc1a5d8843a19
 x-okf-rs-body-hash: sha256:a570d09e40bce8013d7c214bb6012d13a7eee7b7ca6cfca34df31050b7fa53f5

@@ -3,8 +3,8 @@ type: Rust Function
 title: compute_drift
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L433-L533
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L432-L532
 x-okf-rs-fingerprint: sha256:2f3911944fd5bcbddc9ebe7d94df0e379df27c2a63d7abfc52189c181d4e6b18
 x-okf-rs-body-hash: sha256:877c04da36d849996532fb343f187b507983df12f2b5562743e1f5e1dd6f5c2e
 x-okf-rs-relationships:

@@ -3,7 +3,7 @@ type: Rust Method
 title: topological_order
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L96-L141
 x-okf-rs-fingerprint: sha256:9837feadd0124e5ddee328640f293be5799b480e813499f88869fdbd93c59099
 x-okf-rs-body-hash: sha256:e7b45212da3b3e8ee4a07fc707ff542909f9ed146130fb5af3e7c15b42f7b77d

@@ -3,9 +3,9 @@ type: Rust Module
 title: analyzer
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L1-L1147
-x-okf-rs-fingerprint: sha256:8c7518b3f58e6bf8f1ca5a0b52d07e430e83eac0310c4b95098c38ef4d9b6830
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L1-L1146
+x-okf-rs-fingerprint: sha256:7def82e0e0b3a94112e2e7f63d4dd12091abad6247364d0510541ee531dfeda2
 x-okf-rs-body-hash: sha256:00468d772548fc365817ee414bd1e7e08e589b4db216ef0ca5001a463da2f31b
 x-okf-rs-relationships:
   imports:

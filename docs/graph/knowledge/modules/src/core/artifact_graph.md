@@ -3,9 +3,9 @@ type: Rust Module
 title: artifact_graph
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
-x-okf-rs-source: src/core/artifact_graph.rs#L1-L1150
-x-okf-rs-fingerprint: sha256:56afb6ef0a9a395e0074b8d217dde8f59932267236194abd7179d90274226f69
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L1-L1154
+x-okf-rs-fingerprint: sha256:dd1e526f61f77118bb73314b8b733f9eda0ec3accdf23de4a8fec9df258098f3
 x-okf-rs-body-hash: sha256:fc35e1284588a7e78cf2c6f84b2c981b930090f36eeaad7631072afbae135b8f
 x-okf-rs-relationships:
   imports:

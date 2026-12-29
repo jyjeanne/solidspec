@@ -3,7 +3,7 @@ type: Rust Function
 title: extract_acceptance_criteria
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/tdd.rs#L312-L371
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:2ee3b9236a17efbd243b9ac77b5e5b9763535547a5356d02e5b560b3b6134768

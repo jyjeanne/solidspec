@@ -5,8 +5,8 @@ tags:
 - test
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/apex.rs#L883-L886
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L862-L865
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:9c17f0de03408b89e9196f696205dd7d52790508a0b094d2cd6dc5464cdb041b
 x-okf-rs-body-hash: sha256:5eb12113b3e4535892d47e0d003d6b9ac23b368764a04a0658ab522aa5d56ef6

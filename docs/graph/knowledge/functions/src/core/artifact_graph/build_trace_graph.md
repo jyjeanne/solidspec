@@ -3,7 +3,7 @@ type: Rust Function
 title: build_trace_graph
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L442-L593
 x-okf-rs-fingerprint: sha256:6e543953469fa380817008a5cae3ffc2e12a903420a120006d464c636a814522
 x-okf-rs-body-hash: sha256:02fc59b8cdba7d6a2d439bafaa02ceb9c88c6abda56700be131ab30f6bbf8ee6

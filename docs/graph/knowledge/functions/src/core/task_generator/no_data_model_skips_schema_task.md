@@ -5,8 +5,8 @@ tags:
 - test
 generated:
   by: okf-rs/0.9.0
-  at: "2026-03-16T22:56:06Z"
-x-okf-rs-source: src/core/task_generator.rs#L305-L315
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/task_generator.rs#L339-L349
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:0136631a3769d718dafef6993bd36eabd2635aab93ca080a26f61c86946d0722
 x-okf-rs-body-hash: sha256:b23f4c099d4243949334a2fffca54639d52a54efa0fb12d193bbca2c727817a4

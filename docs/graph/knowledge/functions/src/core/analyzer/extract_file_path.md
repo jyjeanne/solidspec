@@ -3,8 +3,8 @@ type: Rust Function
 title: extract_file_path
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L411-L421
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L410-L420
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:a8befe2bcfb468794e9cb6e8e6932e29fd91170b8a497d76b871e2867713c08d
 x-okf-rs-body-hash: sha256:ce2daf4898267d65f3299bc14c686ede10f496681dfa74cdbe1a634995b6469d

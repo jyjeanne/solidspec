@@ -3,7 +3,7 @@ type: Rust Method
 title: get
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L90-L92
 x-okf-rs-fingerprint: sha256:9f30742234a6023decf41c1214e6eb9ab59e84dc06c5fcdafa987e85722eae8a
 x-okf-rs-body-hash: sha256:f3c1b2f3fd64278fac4a1b98eca6b4fcdbd41ff3aa36847ee996bedb407bfba6

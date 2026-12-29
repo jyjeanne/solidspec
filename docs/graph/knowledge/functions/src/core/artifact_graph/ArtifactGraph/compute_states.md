@@ -3,7 +3,7 @@ type: Rust Method
 title: compute_states
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L166-L189
 x-okf-rs-fingerprint: sha256:db1180c239735ecbf84cedf96f034ae95efc45817e468f7607aa6ca0007f6f37
 x-okf-rs-body-hash: sha256:cfcb7932b361be378b26ad7851db002f81a6b39ba3e0635edeeca6830df29b2a

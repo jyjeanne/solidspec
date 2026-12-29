@@ -3,7 +3,7 @@ type: Rust Method
 title: fmt
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/analyzer.rs#L34-L41
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:c874b59a24d53bcbe183c06fbebfc3195e0508c3a74907cb20d0264333ceade1

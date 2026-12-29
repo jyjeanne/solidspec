@@ -1,15 +1,15 @@
 # Graph Report - solidspec (2026-12-29)
 
-Built from commit: `3459ea2`
+Built from commit: `23e3a31`
 
 ## Topology (`solidspec okf generate`)
 
 ```
-Generated 1447 concept(s) into docs/graph/knowledge (96 file(s) parsed, 0 reused from cache)
+Generated 1450 concept(s) into docs/graph/knowledge (7 file(s) parsed, 89 reused from cache)
   Package	1
   Module	96
   Struct	85
   Enum	25
-  Function	1169
+  Function	1172
   Method	71
 ```

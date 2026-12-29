@@ -3,7 +3,7 @@ type: Rust Method
 title: detect_completion
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L194-L215
 x-okf-rs-fingerprint: sha256:7403a179fa9fb45c32daa629859f69c7e44c2a1a54e1d4c742967bfafa84f236
 x-okf-rs-body-hash: sha256:844edd1be039fb6d04933dfb27d0fe8066e4f9442e205feb0ed2d7b9f5295a55

@@ -5,8 +5,8 @@ tags:
 - test
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L632-L639
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L631-L638
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:18ee20a457e40531956be3796ef9366b92c83a5d8809dcf483f2f0a96605c607
 x-okf-rs-body-hash: sha256:65f01398a2bdd69ae21f6c4d74144b9bb1ff337f7589931a448c47e001042244

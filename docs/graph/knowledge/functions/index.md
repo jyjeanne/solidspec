@@ -346,8 +346,6 @@
 - [find_latest_execute_log_finds_log_in_subdir](../functions/src/core/apex/find_latest_execute_log_finds_log_in_subdir.md) — Rust Function
 - [find_latest_execute_log_returns_none_when_empty](../functions/src/core/apex/find_latest_execute_log_returns_none_when_empty.md) — Rust Function
 - [find_task_id_after_completion_marker](../functions/src/core/apex/find_task_id_after_completion_marker.md) — Rust Function
-- [is_completed_task](../functions/src/core/apex/is_completed_task.md) — Rust Function
-- [is_pending_task](../functions/src/core/apex/is_pending_task.md) — Rust Function
 - [make_execute_log](../functions/src/core/apex/make_execute_log.md) — Rust Function
 - [make_tasks_md](../functions/src/core/apex/make_tasks_md.md) — Rust Function
 - [read_tasks](../functions/src/core/apex/read_tasks.md) — Rust Function
@@ -774,10 +772,15 @@
 - [validate_spec_quality](../functions/src/core/spec_parser/validate_spec_quality.md) — Rust Function
 - [validate_spec_too_many_markers](../functions/src/core/spec_parser/validate_spec_too_many_markers.md) — Rust Function
 - [format](../functions/src/core/task_generator/Task/format.md) — Rust Method
+- [count_tasks](../functions/src/core/task_generator/count_tasks.md) — Rust Function
+- [count_tasks_ignores_the_format_described_in_text](../functions/src/core/task_generator/count_tasks_ignores_the_format_described_in_text.md) — Rust Function
 - [file_paths_included_in_entity_tasks](../functions/src/core/task_generator/file_paths_included_in_entity_tasks.md) — Rust Function
 - [format_task_list](../functions/src/core/task_generator/format_task_list.md) — Rust Function
 - [formatted_output_has_phases_and_checkpoints](../functions/src/core/task_generator/formatted_output_has_phases_and_checkpoints.md) — Rust Function
 - [generate_tasks](../functions/src/core/task_generator/generate_tasks.md) — Rust Function
+- [is_completed_task](../functions/src/core/task_generator/is_completed_task.md) — Rust Function
+- [is_pending_task](../functions/src/core/task_generator/is_pending_task.md) — Rust Function
+- [is_task](../functions/src/core/task_generator/is_task.md) — Rust Function
 - [make_task](../functions/src/core/task_generator/make_task.md) — Rust Function
 - [no_data_model_skips_schema_task](../functions/src/core/task_generator/no_data_model_skips_schema_task.md) — Rust Function
 - [parallel_markers_present](../functions/src/core/task_generator/parallel_markers_present.md) — Rust Function

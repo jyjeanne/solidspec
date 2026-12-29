@@ -3,8 +3,8 @@ type: Rust Function
 title: format_report
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L535-L614
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L534-L613
 x-okf-rs-fingerprint: sha256:d573ed71343b552898cbe637fe3f89192eab464f467679696a483e877ab9420d
 x-okf-rs-body-hash: sha256:f53f1e1525aebd86ae1778f74e40825301e4e3966e1e6fabd4fe21c3a1d701a6
 x-okf-rs-relationships:

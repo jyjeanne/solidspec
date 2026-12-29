@@ -3,8 +3,8 @@ type: Rust Function
 title: extract_symbol_name
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L380-L404
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L379-L403
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:33b0a2479cdfd3f2657ead489105214a8b455080757cfecf7375bef2d9fc7de9
 x-okf-rs-body-hash: sha256:50083b23e1781bc639afa443310053231dd65e33fe709b4928621e28df787dd5

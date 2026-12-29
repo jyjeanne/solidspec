@@ -3,8 +3,8 @@ type: Rust Function
 title: structural_cross_check
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/analyzer.rs#L305-L350
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/analyzer.rs#L304-L349
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:25d66e623929ce673b0aa65af8586d91ef720534c10e9877cab3cfe39f795d8f
 x-okf-rs-body-hash: sha256:079d96ede7700bb60f75715bcbece4339b01ea834faa0aed2aabde60bbca2400

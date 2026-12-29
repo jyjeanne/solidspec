@@ -3,7 +3,7 @@ type: Rust Function
 title: scaffold_red_report
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/tdd.rs#L12-L117
 x-okf-rs-fingerprint: sha256:0b6f41be498f7b923d3086a479912514e1b971c0f79b0b1a991ae2ec1f47f988
 x-okf-rs-body-hash: sha256:1b84dabb80800227ad34a133bf0959f0b306b2c575807e6c2783c57a0a4853b8

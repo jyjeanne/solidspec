@@ -3,8 +3,8 @@ type: Rust Function
 title: generate_tasks
 generated:
   by: okf-rs/0.9.0
-  at: "2026-03-16T22:56:06Z"
-x-okf-rs-source: src/core/task_generator.rs#L36-L152
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/task_generator.rs#L61-L177
 x-okf-rs-fingerprint: sha256:d6507989b640e3b680f918d8388af3c19b4a03c4fc0b44475d67b4fd43da1818
 x-okf-rs-body-hash: sha256:ce54b36250134fd68c5f0fb9da92800c961cdd033a6a9399547b0d7f438453c1
 x-okf-rs-relationships:

@@ -5,7 +5,7 @@ tags:
 - test
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L732-L736
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:fa5032ad825041340a203cabcbfe55b2b4e95ef5206306c0efecc02ed667820f

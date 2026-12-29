@@ -3,7 +3,7 @@ type: Rust Method
 title: generates_present
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L221-L249
 x-okf-rs-fingerprint: sha256:83cfdbe5cd1b02c27eb7a1b0fd2a145ffa6568d64d9d89183c23841af749072b
 x-okf-rs-body-hash: sha256:22f70e1cdb6ad0d6f8b56186a68a669de50dc68bb47513ce97982ef1ace599d5

@@ -3,10 +3,10 @@ type: Rust Module
 title: apex
 generated:
   by: okf-rs/0.9.0
-  at: "2026-06-09T18:52:26Z"
-x-okf-rs-source: src/cli/apex.rs#L1-L122
-x-okf-rs-fingerprint: sha256:c66dc36af6a5a0b77f521bd2662729326d0ef0ab844cb93b87968126b93b399b
-x-okf-rs-body-hash: sha256:8545ff67916d07bb1fc647901be570ed61577b33308ce075d3d8a5c4086032d3
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/cli/apex.rs#L1-L121
+x-okf-rs-fingerprint: sha256:e0f8eb68f0861b39565a0ede95b43dd9c600d9b08a03dbfe7dcc596dbdb9493c
+x-okf-rs-body-hash: sha256:63906e1cc748d0310bd4915efc99a9d68a90047a417b1e3ab8dc31f551464a6f
 x-okf-rs-relationships:
   imports:
   - target: external/anyhow-context-result
@@ -15,7 +15,7 @@ x-okf-rs-relationships:
   - target: external/crate-config
     resolved_by: tree-sitter
     confidence: exact
-  - target: external/crate-core-apex-feature
+  - target: external/crate-core-apex-feature-task-generator
     resolved_by: tree-sitter
     confidence: exact
   - target: external/super
@@ -40,7 +40,7 @@ x-okf-rs-relationships:
 
 - `anyhow::{Context, Result}`
 - `crate::config`
-- `crate::core::{apex, feature}`
+- `crate::core::{apex, feature, task_generator}`
 - `super::*`
 
 # Member of

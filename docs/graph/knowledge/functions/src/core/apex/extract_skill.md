@@ -3,8 +3,8 @@ type: Rust Function
 title: extract_skill
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/apex.rs#L66-L129
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L67-L130
 x-okf-rs-fingerprint: sha256:4c0030161ce71374d30b27985a6b3fb4de5d0ac29e85ae3a78e64f92f3fb59b5
 x-okf-rs-body-hash: sha256:9f9a78146d694c6fd9e791115657790b94aa6b6ad19668e3d5108d8d2568a851
 x-okf-rs-relationships:

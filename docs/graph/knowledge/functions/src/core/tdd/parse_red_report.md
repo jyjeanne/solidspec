@@ -3,7 +3,7 @@ type: Rust Function
 title: parse_red_report
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/tdd.rs#L273-L293
 x-okf-rs-fingerprint: sha256:0532920c6e2cef209f3992df1f1777ce58fb5edd74c0459542ae796c02c3ab69
 x-okf-rs-body-hash: sha256:23e11fb8a0cdda749c484329315434975791f37ca38b00c4493495a98f7f627a

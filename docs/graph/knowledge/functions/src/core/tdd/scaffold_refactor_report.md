@@ -3,7 +3,7 @@ type: Rust Function
 title: scaffold_refactor_report
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/tdd.rs#L157-L242
 x-okf-rs-fingerprint: sha256:0c2edf79192553aaa1e378ef0598d57ea0f4c93105f0f9853cbb8037e3a5501c
 x-okf-rs-body-hash: sha256:da6bb0b0e715ac7f59ad284d1690c771fd51c0b262e7063b3fa72d74ae508508

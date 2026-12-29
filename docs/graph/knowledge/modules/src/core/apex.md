@@ -3,13 +3,16 @@ type: Rust Module
 title: apex
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T19:43:57Z"
-x-okf-rs-source: src/core/apex.rs#L1-L898
-x-okf-rs-fingerprint: sha256:e9f6a60e52135c2092240f8e8cc2eba279933e8b67eb8722331068970fa32e67
-x-okf-rs-body-hash: sha256:6d1ec653618826d58279517146ef78cc8e05aa69764047757e5376d2c8b7751d
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/apex.rs#L1-L877
+x-okf-rs-fingerprint: sha256:bfa2ae1f77f540cc276b8ce3a4518951efc6be4072c8c09ca488ab6586f98914
+x-okf-rs-body-hash: sha256:57b6cb6dfc4633a79fd15af0bd556281bebeef8e5754eba180a4a336126c3f22
 x-okf-rs-relationships:
   imports:
   - target: external/std-path-path-pathbuf
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: external/super-task-generator-is-completed-task-is-pending-task
     resolved_by: tree-sitter
     confidence: exact
   - target: external/anyhow-context-result
@@ -36,8 +39,6 @@ x-okf-rs-relationships:
 - [write_script](../../../functions/src/core/apex/write_script.md)
 - [build_solidspec_context](../../../functions/src/core/apex/build_solidspec_context.md)
 - [extract_section](../../../functions/src/core/apex/extract_section.md)
-- [is_pending_task](../../../functions/src/core/apex/is_pending_task.md)
-- [is_completed_task](../../../functions/src/core/apex/is_completed_task.md)
 - [SyncReport](../../../classes/src/core/apex/SyncReport.md)
 - [sync_tasks_from_apex_log](../../../functions/src/core/apex/sync_tasks_from_apex_log.md)
 - [extract_completed_task_ids](../../../functions/src/core/apex/extract_completed_task_ids.md)
@@ -81,6 +82,7 @@ x-okf-rs-relationships:
 # Imports
 
 - `std::path::{Path, PathBuf}`
+- `super::task_generator::{is_completed_task, is_pending_task}`
 - `anyhow::{Context, Result}`
 - `std::os::unix::fs::PermissionsExt`
 - `super::*`

@@ -3,10 +3,10 @@ type: Rust Module
 title: tdd
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
-x-okf-rs-source: src/core/tdd.rs#L1-L668
-x-okf-rs-fingerprint: sha256:96250b97d8487fe291a91cd36407e8aba193e3cc1db34f5db7003293c1598e3d
-x-okf-rs-body-hash: sha256:165e7f3d1a080a15f460fadaa594f0d05b1333ffacf4e01ce419fb3c1fbed930
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/core/tdd.rs#L1-L667
+x-okf-rs-fingerprint: sha256:beb42f0d74933a3c64fdfc68e4a5dc096d3ccce094ce30fd5a857c2405d8ae45
+x-okf-rs-body-hash: sha256:6564f0982328186a38967a057d34be0c6b681c8b68719f94e82cc63b4ebfffb1
 x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
@@ -15,7 +15,7 @@ x-okf-rs-relationships:
   - target: external/anyhow-result
     resolved_by: tree-sitter
     confidence: exact
-  - target: external/super-spec-parser-test-generator
+  - target: external/super-spec-parser-task-generator-test-generator
     resolved_by: tree-sitter
     confidence: exact
   - target: external/super
@@ -61,7 +61,7 @@ x-okf-rs-relationships:
 
 - `std::path::Path`
 - `anyhow::Result`
-- `super::{spec_parser, test_generator}`
+- `super::{spec_parser, task_generator, test_generator}`
 - `super::*`
 - `tempfile::TempDir`
 

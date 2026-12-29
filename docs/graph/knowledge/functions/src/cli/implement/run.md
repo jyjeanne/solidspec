@@ -3,10 +3,10 @@ type: Rust Function
 title: run
 generated:
   by: okf-rs/0.9.0
-  at: "2026-07-26T15:57:19Z"
-x-okf-rs-source: src/cli/implement.rs#L9-L69
-x-okf-rs-fingerprint: sha256:d9425602dbd0ad3ec30ad671eec9d5f9253a3d8514249ed7063165916260d273
-x-okf-rs-body-hash: sha256:3fde3c04c63b43a991c3a04205f4f32ddf12cf6d060ca6a41e5565240661ddc9
+  at: "2026-12-29T20:21:45Z"
+x-okf-rs-source: src/cli/implement.rs#L9-L68
+x-okf-rs-fingerprint: sha256:bbee46c0627a43aabbc849635b18c1f596c8bc64b218b7c1c02e1625f69c1564
+x-okf-rs-body-hash: sha256:4a681161b33767e575e11bb66570034983dbd90eec37204ece288f5815486db7
 x-okf-rs-relationships:
   calls:
   - target: functions/src/config/find_project_root
@@ -21,6 +21,12 @@ x-okf-rs-relationships:
   - target: functions/src/extensions/hooks/fire_hooks
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/task_generator/count_tasks
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/task_generator/is_pending_task
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -33,3 +39,5 @@ x-okf-rs-relationships:
 - [resolve_feature](../../../../functions/src/core/feature/resolve_feature.md)
 - [load_registry](../../../../functions/src/extensions/manager/load_registry.md)
 - [fire_hooks](../../../../functions/src/extensions/hooks/fire_hooks.md)
+- [count_tasks](../../../../functions/src/core/task_generator/count_tasks.md)
+- [is_pending_task](../../../../functions/src/core/task_generator/is_pending_task.md)

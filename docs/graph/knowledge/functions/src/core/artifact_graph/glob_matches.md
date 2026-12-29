@@ -3,7 +3,7 @@ type: Rust Function
 title: glob_matches
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L272-L300
 x-okf-rs-visibility: private
 x-okf-rs-fingerprint: sha256:3274fdfa5c50819844a0a9b8f2eb977d950f21614e0277c662e780ecade57a07

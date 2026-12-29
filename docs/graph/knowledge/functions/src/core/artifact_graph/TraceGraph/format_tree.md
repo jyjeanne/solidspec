@@ -3,7 +3,7 @@ type: Rust Method
 title: format_tree
 generated:
   by: okf-rs/0.9.0
-  at: "2026-12-29T20:17:30Z"
+  at: "2026-12-29T20:21:45Z"
 x-okf-rs-source: src/core/artifact_graph.rs#L348-L420
 x-okf-rs-fingerprint: sha256:afa32921598dfc4925fa7dec264e0dd4168f02c3075266c74a3b057ee2ea0d41
 x-okf-rs-body-hash: sha256:eb92d68fc301dab71d4a6687fd38592a9bbdf46e569d14e604ef28d8723a1ac1
