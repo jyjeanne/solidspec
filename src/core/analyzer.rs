@@ -167,9 +167,8 @@ pub fn analyze_feature(feature_dir: &Path, project_root: &Path) -> Result<Analys
     let mut structural_cross_check_result = None;
     if has_tasks {
         let tasks_content = std::fs::read_to_string(&tasks_path)?;
-        let task_count = tasks_content.matches("- [ ] T").count()
-            + tasks_content.matches("- [X] T").count()
-            + tasks_content.matches("- [x] T").count();
+        let (pending, done) = super::task_generator::count_tasks(&tasks_content);
+        let task_count = pending + done;
         if task_count == 0 {
             all_findings.push(Finding {
                 severity: Severity::Medium,

@@ -2,7 +2,7 @@ use std::path::Path;
 
 use anyhow::Result;
 
-use super::{spec_parser, test_generator};
+use super::{spec_parser, task_generator, test_generator};
 
 // ── RED report scaffolding ────────────────────────────────────────────────────
 
@@ -376,15 +376,14 @@ fn extract_task_summary(feature_dir: &Path) -> String {
         return "_[tasks.md not yet generated]_".to_string();
     };
 
-    let pending = content.matches("- [ ] T").count();
-    let done = content.matches("- [x] T").count() + content.matches("- [X] T").count();
+    let (pending, done) = task_generator::count_tasks(&content);
     format!("**{pending} pending** / {done} done (from tasks.md)")
 }
 
 fn count_pending_tasks(feature_dir: &Path) -> usize {
     let tasks_path = feature_dir.join("tasks.md");
     std::fs::read_to_string(&tasks_path)
-        .map(|c| c.matches("- [ ] T").count())
+        .map(|content| task_generator::count_tasks(&content).0)
         .unwrap_or(0)
 }
 

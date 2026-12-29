@@ -1,5 +1,30 @@
 use super::spec_parser::ParsedSpec;
 
+/// Whether `line` is an open task: `- [ ] T` and a number, at the start of the
+/// line. Agents also mention the format in text, as in
+/// "## Format: `- [ ] T### Description`", which isn't a task.
+pub fn is_pending_task(line: &str) -> bool {
+    is_task(line, &["- [ ] T"])
+}
+
+/// Whether `line` is a checked task.
+pub fn is_completed_task(line: &str) -> bool {
+    is_task(line, &["- [x] T", "- [X] T"])
+}
+
+fn is_task(line: &str, prefixes: &[&str]) -> bool {
+    prefixes
+        .iter()
+        .filter_map(|prefix| line.trim_start().strip_prefix(prefix))
+        .any(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+}
+
+/// The number of open and of checked tasks in the content of tasks.md.
+pub fn count_tasks(content: &str) -> (usize, usize) {
+    let count = |matches: fn(&str) -> bool| content.lines().filter(|line| matches(line)).count();
+    (count(is_pending_task), count(is_completed_task))
+}
+
 /// Generated task list
 #[derive(Debug, Clone)]
 pub struct TaskList {
@@ -223,6 +248,15 @@ mod tests {
             entities: vec!["Message".into(), "User".into()],
             raw: String::new(),
         }
+    }
+
+    #[test]
+    fn count_tasks_ignores_the_format_described_in_text() {
+        let content = "## Format: `- [ ] T### [P?] Description`\n\
+                       Use - [ ] T001 for open tasks.\n\n\
+                       - [ ] T001 a\n  - [ ] T002 nested\n- [x] T003 b\n- [X] T004 c\n\
+                       - [ ] Tidy up\n";
+        assert_eq!(count_tasks(content), (2, 2));
     }
 
     #[test]

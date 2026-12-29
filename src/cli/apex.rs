@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 
 use crate::config;
-use crate::core::{apex, feature};
+use crate::core::{apex, feature, task_generator};
 
 pub fn run(feature_id: Option<&str>, sync: bool, context_only: bool, dry_run: bool) -> Result<()> {
     let cwd = std::env::current_dir()?;
@@ -61,8 +61,7 @@ pub fn run(feature_id: Option<&str>, sync: bool, context_only: bool, dry_run: bo
 
     // Task summary
     let tasks_content = std::fs::read_to_string(&tasks_path)?;
-    let pending = tasks_content.matches("- [ ] T").count();
-    let done = tasks_content.matches("- [x] T").count() + tasks_content.matches("- [X] T").count();
+    let (pending, done) = task_generator::count_tasks(&tasks_content);
 
     println!("APEX: {feature_dir_name}");
     println!("  Tasks: {pending} pending, {done} done");

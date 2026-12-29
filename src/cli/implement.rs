@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 use crate::config;
-use crate::core::feature;
+use crate::core::{feature, task_generator};
 use crate::extensions;
 
 pub fn run(feature_id: Option<&str>, pass: Option<u32>) -> Result<()> {
@@ -42,8 +42,7 @@ pub fn run(feature_id: Option<&str>, pass: Option<u32>) -> Result<()> {
 
     // Parse tasks
     let tasks_content = std::fs::read_to_string(&tasks_path)?;
-    let total = tasks_content.matches("- [ ] T").count();
-    let done = tasks_content.matches("- [x] T").count() + tasks_content.matches("- [X] T").count();
+    let (total, done) = task_generator::count_tasks(&tasks_content);
 
     let pass_num = pass.unwrap_or(1);
     println!("  Pass {pass_num}: {total} pending tasks, {done} completed");
@@ -54,7 +53,7 @@ pub fn run(feature_id: Option<&str>, pass: Option<u32>) -> Result<()> {
         // Print pending tasks for the AI agent to execute
         println!("\n  Pending tasks:");
         for line in tasks_content.lines() {
-            if line.contains("- [ ] T") {
+            if task_generator::is_pending_task(line) {
                 println!("    {line}");
             }
         }

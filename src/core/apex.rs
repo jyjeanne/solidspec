@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use super::task_generator::{is_completed_task, is_pending_task};
 use anyhow::{Context, Result};
 
 // ── Embedded APEX skill files ─────────────────────────────────────────────────
@@ -291,28 +292,6 @@ fn extract_section(content: &str, heading: &str) -> String {
             .map(|i| i + 1)
             .unwrap_or(0);
         trimmed[..end].join("\n")
-    }
-}
-
-fn is_pending_task(line: &str) -> bool {
-    // Matches `- [ ] T` followed by one or more digits
-    let s = line.trim_start();
-    if let Some(rest) = s.strip_prefix("- [ ] T") {
-        rest.starts_with(|c: char| c.is_ascii_digit())
-    } else {
-        false
-    }
-}
-
-fn is_completed_task(line: &str) -> bool {
-    let s = line.trim_start();
-    if let Some(rest) = s
-        .strip_prefix("- [x] T")
-        .or_else(|| s.strip_prefix("- [X] T"))
-    {
-        rest.starts_with(|c: char| c.is_ascii_digit())
-    } else {
-        false
     }
 }
 

@@ -252,7 +252,7 @@ impl ArtifactGraph {
 /// True when `tasks.md` exists and has no open `- [ ] T...` task left.
 pub fn all_tasks_checked(feature_dir: &Path) -> bool {
     std::fs::read_to_string(feature_dir.join("tasks.md"))
-        .is_ok_and(|content| !content.contains("- [ ] T"))
+        .is_ok_and(|content| super::task_generator::count_tasks(&content).0 == 0)
 }
 
 /// True when an APEX run saved under `apex/` reached its last step, or every
@@ -869,7 +869,11 @@ mod tests {
         let states = graph.compute_states(&completed);
         assert_eq!(graph.first_ready(&states).unwrap().id, "implement");
 
-        std::fs::write(dir.path().join("tasks.md"), "- [x] T001 a\n- [x] T002 b\n").unwrap();
+        std::fs::write(
+            dir.path().join("tasks.md"),
+            "## Format: `- [ ] T### Description`\n- [x] T001 a\n- [x] T002 b\n",
+        )
+        .unwrap();
         let completed = graph.detect_completion(dir.path());
         assert!(completed.contains("implement"));
         let states = graph.compute_states(&completed);
