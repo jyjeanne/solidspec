@@ -90,6 +90,9 @@ pub fn should_skip(phase: &str, feature_dir: &Path, force: bool, graph: &Artifac
         // Finished means a saved run with its last step, or every task checked.
         // Merely having an apex/ directory (an in-progress run) doesn't count.
         "apex" => super::artifact_graph::apex_finished(feature_dir),
+        // The phase itself writes the empty report, so its existence proves
+        // nothing.
+        "tdd-refactor" => super::tdd::refactor_finished(feature_dir),
         // TDD RED phase: intentionally checked by report existence only —
         // the `tests/` scaffold is written on this same run before the
         // report, so requiring it non-empty here would never let this

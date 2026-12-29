@@ -681,7 +681,7 @@ fn skip_reason(phase: &str, _feature_dir: &std::path::Path) -> String {
         "implement" => "all tasks completed".into(),
         "apex" => "apex/*/09-finish.md exists".into(),
         "tdd-tests" => "tdd-red-report.md already exists".into(),
-        "tdd-refactor" => "tdd-refactor-report.md already exists".into(),
+        "tdd-refactor" => "tdd-refactor-report.md is filled in".into(),
         "evidence" => "evidence-report.md already exists".into(),
         "analyze" => "never skipped".into(),
         "review" => "review-report.md already exists".into(),

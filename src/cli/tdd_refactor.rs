@@ -32,6 +32,9 @@ pub fn run(feature_id: Option<&str>, dry_run: bool) -> Result<()> {
             "tdd-refactor-report.md already exists for {resolved}. \
              Delete it to regenerate."
         );
+        if !tdd::refactor_finished(&feature_dir) {
+            println!("  → It isn't filled in yet: run /solidspec-tdd-refactor {resolved}");
+        }
         return Ok(());
     }
 

@@ -211,3 +211,43 @@ fn ship_is_not_suggested_before_apex_or_tdd_phases_are_done() {
             .stdout(predicate::str::contains("Next: solidspec ship").not());
     }
 }
+
+#[test]
+fn an_empty_refactor_report_does_not_finish_the_tdd_workflow() {
+    let dir = common::init_project();
+    let run = |args: &[&str]| {
+        common::solidspec()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+            .success()
+    };
+    let pipeline = |args: &[&str]| {
+        let mut all = vec!["pipeline", "--auto", "--no-agent", "--schema", "tdd-driven"];
+        all.extend(args);
+        run(&all)
+    };
+    pipeline(&["--new", "Cart"]);
+
+    // Everything is done, except that the refactor report is the scaffold.
+    let feature = common::first_feature_dir(dir.path());
+    std::fs::write(feature.join("tests/cart.rs"), "x").unwrap();
+    let tasks = feature.join("tasks.md");
+    let content = std::fs::read_to_string(&tasks).unwrap();
+    std::fs::write(&tasks, content.replace("- [ ]", "- [x]")).unwrap();
+    pipeline(&["001"]).stdout(predicate::str::contains("next phase: tdd-refactor"));
+
+    let report = feature.join("tdd-refactor-report.md");
+    let content = std::fs::read_to_string(&report).unwrap();
+    std::fs::write(
+        &report,
+        content.replace("**Status**: [ ] pending", "**Status**: [x] complete"),
+    )
+    .unwrap();
+    pipeline(&["001"])
+        .stdout(predicate::str::contains(
+            "tdd-refactor-report.md is filled in",
+        ))
+        .stdout(predicate::str::contains("Next: solidspec ship"));
+}

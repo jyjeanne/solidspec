@@ -54,14 +54,47 @@ url="https://github.com/${REPO}/releases/latest/download/${asset}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
+# download <url> <file>
+download() {
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$1" -o "$2"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q "$1" -O "$2"
+  else
+    echo "error: need curl or wget to download." >&2
+    exit 1
+  fi
+}
+
+# sha256 <file>: prints the hash, or fails when no tool can compute it.
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d ' ' -f 1
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d ' ' -f 1
+  else
+    return 1
+  fi
+}
+
 echo "Downloading ${asset}..."
-if command -v curl >/dev/null 2>&1; then
-  curl -fsSL "$url" -o "$tmp_dir/$asset"
-elif command -v wget >/dev/null 2>&1; then
-  wget -q "$url" -O "$tmp_dir/$asset"
+download "$url" "$tmp_dir/$asset"
+
+# Releases up to v0.3.1 were published without checksums.
+if ! download "$url.sha256" "$tmp_dir/$asset.sha256" 2>/dev/null; then
+  echo "warning: this release has no checksum for ${asset}, so it wasn't verified." >&2
+elif ! actual="$(sha256 "$tmp_dir/$asset")"; then
+  echo "warning: need sha256sum or shasum to verify the download, skipping." >&2
 else
-  echo "error: need curl or wget to download." >&2
-  exit 1
+  # sha256sum marks binary files with a `*` before the name.
+  expected="$(cut -d ' ' -f 1 "$tmp_dir/$asset.sha256")"
+  if [ "$actual" != "$expected" ]; then
+    echo "error: ${asset} doesn't match its published checksum. Nothing was installed." >&2
+    echo "  expected: ${expected}" >&2
+    echo "  actual:   ${actual}" >&2
+    exit 1
+  fi
+  echo "Checksum verified."
 fi
 
 tar -xzf "$tmp_dir/$asset" -C "$tmp_dir"

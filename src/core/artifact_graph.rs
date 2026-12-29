@@ -203,6 +203,10 @@ impl ArtifactGraph {
                         Self::generates_present(node, feature_dir) && all_tasks_checked(feature_dir)
                     }
                     "apex" => apex_finished(feature_dir),
+                    "tdd-refactor" => {
+                        Self::generates_present(node, feature_dir)
+                            && super::tdd::refactor_finished(feature_dir)
+                    }
                     _ => Self::generates_present(node, feature_dir),
                 }
             })

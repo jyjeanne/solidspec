@@ -18,6 +18,6 @@ INTERFACE RULE: the public surface area must stay the same size or shrink. Do no
 
 After EVERY individual change: run the full test suite. Every test must remain GREEN. If any test goes RED, revert the change.
 
-Fill in tdd-refactor-report.md: for each change, record the file, the refactor type (from the list above), a before/after description, and the test run result (must be GREEN).
+Fill in tdd-refactor-report.md: for each change, record the file, the refactor type (from the list above), a before/after description, and the test run result (must be GREEN). When everything is done, change its status line to `**Status**: [x] complete`; if nothing needed refactoring, say so in the table first.
 
 FORBIDDEN: Changing test code. FORBIDDEN: Adding new behavior. FORBIDDEN: Expanding the public interface.

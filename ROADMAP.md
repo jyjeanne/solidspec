@@ -41,7 +41,7 @@ Two threads of work landed on top of v0.3.1, followed by a round of pre-release 
 | Existing files are kept | `plan` and `tasks` refuse to replace `plan.md`/`tasks.md`, and `tests` keeps existing test files, unless `--force` is given. Re-running `init` keeps `solidspec.toml`. |
 | `ship` needs a complete review | An agent reply without a `SCORE: N` line gives HOLD. It used to count as a perfect score when it held no findings. |
 | Failed agents are reported | With `--auto`, a failed agent CLI is logged as failed and gives a non-zero exit code; `continue` tries those phases again. |
-| `implement`/`apex` completion | Done once every task is checked (or, for APEX, a saved run is finished), not as soon as `tasks.md` exists. |
+| Phase completion | `implement` and `apex` are done once every task is checked (or, for APEX, a saved run is finished), not as soon as `tasks.md` exists. `tdd-refactor` is done once its report is filled in. |
 | Unknown schemas are errors | A mistyped `--schema` no longer runs `spec-driven`. Custom schemas run only the phases they declare. |
 | `change archive` checks IDs | It stops, changing nothing, when the spec doesn't define a removed or modified requirement. |
 | Linux binary | Needs glibc 2.35 or later: Ubuntu 22.04+, Debian 12+. |

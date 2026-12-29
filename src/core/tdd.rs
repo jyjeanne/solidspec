@@ -241,6 +241,19 @@ pub fn scaffold_refactor_report(feature_dir: &Path, feature_id: &str) -> Result<
     Ok(report)
 }
 
+/// Table row of the scaffold that an agent replaces with real changes.
+const REFACTOR_EXAMPLE_ROW: &str = "| _example.rs_ |";
+const PENDING_STATUS: &str = "**Status**: [ ] pending";
+
+/// True when `tdd-refactor-report.md` exists and isn't just the scaffold any
+/// more: its status was changed, or its example row was replaced (agents
+/// don't always do both).
+pub fn refactor_finished(feature_dir: &Path) -> bool {
+    std::fs::read_to_string(feature_dir.join("tdd-refactor-report.md")).is_ok_and(|report| {
+        !(report.contains(PENDING_STATUS) && report.contains(REFACTOR_EXAMPLE_ROW))
+    })
+}
+
 // ── RED report parsing ────────────────────────────────────────────────────────
 
 /// Tested (`parse_red_report_extracts_counts`,
@@ -581,6 +594,26 @@ mod tests {
             report.contains("Refactor Type"),
             "changes table must have refactor type column"
         );
+    }
+
+    #[test]
+    fn refactor_is_finished_only_once_the_scaffold_is_filled_in() {
+        let dir = TempDir::new().unwrap();
+        assert!(!refactor_finished(dir.path()));
+
+        let scaffold = scaffold_refactor_report(dir.path(), "001-cart").unwrap();
+        let path = dir.path().join("tdd-refactor-report.md");
+        std::fs::write(&path, &scaffold).unwrap();
+        assert!(!refactor_finished(dir.path()));
+
+        for (from, to) in [
+            (PENDING_STATUS, "**Status**: [x] complete"),
+            (REFACTOR_EXAMPLE_ROW, "| src/cart.rs |"),
+        ] {
+            assert!(scaffold.contains(from), "the scaffold must contain {from}");
+            std::fs::write(&path, scaffold.replace(from, to)).unwrap();
+            assert!(refactor_finished(dir.path()), "after replacing {from}");
+        }
     }
 
     #[test]
