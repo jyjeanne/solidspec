@@ -184,3 +184,30 @@ fn unchecked_tasks_keep_implement_open_and_do_not_suggest_ship() {
         assert!(after.contains("Next: solidspec ship"), "{after}");
     }
 }
+
+#[test]
+fn ship_is_not_suggested_before_apex_or_tdd_phases_are_done() {
+    for (schema, phase) in [("apex-driven", "apex"), ("tdd-driven", "tdd-tests")] {
+        let dir = common::init_project();
+        let run = |args: &[&str]| {
+            common::solidspec()
+                .args(args)
+                .env_remove("SOLIDSPEC_FEATURE")
+                .current_dir(dir.path())
+                .assert()
+                .success()
+        };
+        run(&[
+            "pipeline",
+            "--new",
+            "Cart",
+            "--auto",
+            "--no-agent",
+            "--schema",
+            schema,
+        ]);
+        run(&["status", "--schema", schema])
+            .stdout(predicate::str::contains(format!("/solidspec-{phase} ")))
+            .stdout(predicate::str::contains("Next: solidspec ship").not());
+    }
+}

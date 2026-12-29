@@ -5,6 +5,7 @@
 //! Uses Kahn's algorithm for topological sort and filesystem-based
 //! completion detection.
 
+use super::pipeline::{PhaseType, phase_type};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::Path;
 use std::sync::LazyLock;
@@ -146,17 +147,18 @@ impl ArtifactGraph {
     /// mean a broken schema, since a fresh graph always has at least one
     /// no-dependency artifact ready).
     ///
-    /// `ship` is never suggested while `implement` is unfinished: schemas
+    /// `ship` is never suggested while a code-writing phase (`implement`,
+    /// `apex`, `tdd-tests`, `tdd-refactor`) is unfinished: schemas
     /// declare it as requiring only `analyze` and `review`, which can both be
     /// done before any code is written.
     pub fn first_ready(&self, states: &HashMap<String, ArtifactState>) -> Option<&ArtifactNode> {
         let order = self.topological_order().ok()?;
-        let implement_pending = states
-            .get("implement")
-            .is_some_and(|state| *state != ArtifactState::Done);
+        let code_pending = states.iter().any(|(id, state)| {
+            phase_type(id) == PhaseType::Handoff && *state != ArtifactState::Done
+        });
         order.into_iter().find(|node| {
             states.get(&node.id) == Some(&ArtifactState::Ready)
-                && !(implement_pending && node.id == "ship")
+                && !(code_pending && node.id == "ship")
         })
     }
 
@@ -193,11 +195,16 @@ impl ArtifactGraph {
         self.nodes
             .iter()
             .filter(|(id, node)| {
-                Self::generates_present(node, feature_dir)
+                match id.as_str() {
                     // `implement` declares tasks.md, which already exists once
                     // `tasks` ran: only its checkboxes tell whether the work
                     // is done.
-                    && (id.as_str() != "implement" || all_tasks_checked(feature_dir))
+                    "implement" => {
+                        Self::generates_present(node, feature_dir) && all_tasks_checked(feature_dir)
+                    }
+                    "apex" => apex_finished(feature_dir),
+                    _ => Self::generates_present(node, feature_dir),
+                }
             })
             .map(|(id, _)| id.clone())
             .collect()
@@ -242,6 +249,18 @@ impl ArtifactGraph {
 pub fn all_tasks_checked(feature_dir: &Path) -> bool {
     std::fs::read_to_string(feature_dir.join("tasks.md"))
         .is_ok_and(|content| !content.contains("- [ ] T"))
+}
+
+/// True when an APEX run saved under `apex/` reached its last step, or every
+/// task is checked: runs are only saved there on request, while the APEX
+/// command always has the agent check tasks off.
+pub fn apex_finished(feature_dir: &Path) -> bool {
+    let finished_run = std::fs::read_dir(feature_dir.join("apex")).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|run| run.path().join("09-finish.md").exists())
+    });
+    finished_run || all_tasks_checked(feature_dir)
 }
 
 /// Match a file name against a simple glob pattern where `*` matches any
@@ -852,6 +871,54 @@ mod tests {
         assert!(completed.contains("implement"));
         let states = graph.compute_states(&completed);
         assert_eq!(graph.first_ready(&states).unwrap().id, "ship");
+    }
+
+    #[test]
+    fn ship_waits_for_every_code_writing_phase() {
+        use crate::core::schema::{WorkflowSchema, builtin};
+        let next = |yaml: &str, dir: &Path| {
+            let graph = WorkflowSchema::parse(yaml).unwrap().into_graph().unwrap();
+            let states = graph.compute_states(&graph.detect_completion(dir));
+            graph.first_ready(&states).unwrap().id.clone()
+        };
+        let feature = |tasks: &str| {
+            let dir = TempDir::new().unwrap();
+            for file in [
+                "spec.md",
+                "plan.md",
+                "analysis-report.md",
+                "review-report.md",
+            ] {
+                std::fs::write(dir.path().join(file), "x").unwrap();
+            }
+            std::fs::write(dir.path().join("tasks.md"), tasks).unwrap();
+            std::fs::create_dir(dir.path().join("tests")).unwrap();
+            dir
+        };
+
+        // APEX: an unfinished saved run isn't enough, a finished one is, and
+        // so are checked tasks when the run wasn't saved.
+        let dir = feature("- [ ] T001 a\n");
+        std::fs::write(dir.path().join("tests/a.txt"), "x").unwrap();
+        assert_eq!(next(builtin::APEX_DRIVEN, dir.path()), "apex");
+        let run = dir.path().join("apex/run-001");
+        std::fs::create_dir_all(&run).unwrap();
+        std::fs::write(run.join("03-execute.md"), "x").unwrap();
+        assert_eq!(next(builtin::APEX_DRIVEN, dir.path()), "apex");
+        std::fs::write(run.join("09-finish.md"), "x").unwrap();
+        assert_eq!(next(builtin::APEX_DRIVEN, dir.path()), "ship");
+        let dir = feature("- [x] T001 a\n");
+        std::fs::write(dir.path().join("tests/a.txt"), "x").unwrap();
+        assert_eq!(next(builtin::APEX_DRIVEN, dir.path()), "ship");
+
+        // TDD: checked tasks don't make up for missing tests or refactoring.
+        let dir = feature("- [x] T001 a\n");
+        assert_eq!(next(builtin::TDD_DRIVEN, dir.path()), "tdd-tests");
+        std::fs::write(dir.path().join("tests/a.txt"), "x").unwrap();
+        std::fs::write(dir.path().join("tdd-red-report.md"), "x").unwrap();
+        assert_eq!(next(builtin::TDD_DRIVEN, dir.path()), "tdd-refactor");
+        std::fs::write(dir.path().join("tdd-refactor-report.md"), "x").unwrap();
+        assert_eq!(next(builtin::TDD_DRIVEN, dir.path()), "ship");
     }
 
     #[test]

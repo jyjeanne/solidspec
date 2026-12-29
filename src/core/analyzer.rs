@@ -174,7 +174,7 @@ pub fn analyze_feature(feature_dir: &Path, project_root: &Path) -> Result<Analys
             all_findings.push(Finding {
                 severity: Severity::Medium,
                 message: "tasks.md contains no tasks".into(),
-                remediation: "Run 'solidspec tasks' to regenerate.".into(),
+                remediation: "Run 'solidspec tasks --force' to regenerate.".into(),
             });
         }
 

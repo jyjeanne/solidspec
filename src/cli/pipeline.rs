@@ -100,7 +100,8 @@ pub fn run(
     if dry_run {
         for (i, phase) in phases.iter().enumerate() {
             let agent = root_config.pipeline.agent_for_phase(phase, default_agent);
-            let skip = pipeline::should_skip(phase, &feature_dir, force, &artifact_graph);
+            let skip = pipeline::should_skip(phase, &feature_dir, force, &artifact_graph)
+                && !should_retry_agent(phase, &feature_dir, &agent_mode, &artifact_graph);
             let ptype = pipeline::phase_type(phase);
             let type_label = if ptype == pipeline::PhaseType::Handoff {
                 " [HANDOFF]"
@@ -137,7 +138,10 @@ pub fn run(
         let ptype = pipeline::phase_type(phase);
 
         // Check skip
-        if pipeline::should_skip(phase, &feature_dir, force, &artifact_graph) {
+        let completed = pipeline::should_skip(phase, &feature_dir, force, &artifact_graph);
+        let retry_agent =
+            completed && should_retry_agent(phase, &feature_dir, &agent_mode, &artifact_graph);
+        if completed && !retry_agent {
             let reason = skip_reason(phase, &feature_dir);
             println!(
                 "  Phase {}/{}: {} ({})\n    ○ skipped — {reason}",
@@ -172,17 +176,22 @@ pub fn run(
 
         // Execute phase
         let start = Instant::now();
-        let result = execute_phase(
-            phase,
-            &feature_dir_name,
-            &feature_dir,
-            &project_root,
-            &agent,
-            new_desc,
-            auto,
-            &agent_mode,
-            schema,
-        );
+        let result = if retry_agent {
+            println!("    ↻ The agent failed here in an earlier run, trying it again");
+            retry_agent_phase(&agent, phase, &feature_dir_name, &project_root, auto)
+        } else {
+            execute_phase(
+                phase,
+                &feature_dir_name,
+                &feature_dir,
+                &project_root,
+                &agent,
+                new_desc,
+                auto,
+                &agent_mode,
+                schema,
+            )
+        };
         let elapsed_ms = start.elapsed().as_millis() as u64;
 
         match result {
@@ -261,7 +270,8 @@ pub fn run(
         println!("\nLog: specs/{feature_dir_name}/pipeline-log.md");
         anyhow::bail!(
             "The AI agent failed in {} phase(s): {}. Their files may still hold scaffold content.\n  \
-             Fix: run /solidspec-<phase> {feature_dir_name} in your agent for each of them.",
+             Fix: run 'solidspec continue {feature_dir_name}' to try again, or \
+             /solidspec-<phase> {feature_dir_name} in your agent for each of them.",
             failed_phases.len(),
             failed_phases.join(", ")
         );
@@ -298,8 +308,38 @@ pub fn run(
 /// An agent CLI that ran and failed under `--auto`, as opposed to an error
 /// that has to stop the pipeline.
 #[derive(Debug, thiserror::Error)]
-#[error("Agent failed: {0}")]
+#[error("{prefix}: {0}", prefix = pipeline::AGENT_FAILED)]
 struct AgentFailed(String);
+
+/// Whether a phase that looks complete only holds the scaffold left by a
+/// failed agent. `clarify` is left out: `should_skip` already checks its
+/// markers.
+fn should_retry_agent(
+    phase: &str,
+    feature_dir: &std::path::Path,
+    agent_mode: &AgentMode,
+    graph: &crate::core::artifact_graph::ArtifactGraph,
+) -> bool {
+    *agent_mode != AgentMode::Disabled
+        && phase != "clarify"
+        && pipeline::agent_failure_unresolved(phase, feature_dir, graph)
+}
+
+/// Run only the agent part of a phase, on the files already there: running
+/// the whole phase would replace them with a new scaffold.
+fn retry_agent_phase(
+    agent: &str,
+    phase: &str,
+    feature_dir_name: &str,
+    project_root: &std::path::Path,
+    auto: bool,
+) -> Result<String> {
+    if auto && !invoker::supports_cli(agent) {
+        return Err(AgentFailed(format!("the '{agent}' CLI is not available")).into());
+    }
+    invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
+    Ok(format!("{phase} completed by the agent"))
+}
 
 /// Agent execution mode for the pipeline.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -454,7 +494,8 @@ fn execute_phase(
             Ok("security-review.md created".into())
         }
         "tasks" => {
-            crate::cli::tasks::run(Some(feature_dir_name), schema)?;
+            // `should_skip` already decided that tasks.md is to be written.
+            crate::cli::tasks::run(Some(feature_dir_name), schema, true)?;
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;

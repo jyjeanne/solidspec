@@ -1188,7 +1188,7 @@ These per-phase commands are what `go`/`continue`/`pipeline` (and, in Claude Cod
 | `solidspec clarify [id]` | Resolve `[NEEDS CLARIFICATION]` markers |
 | `solidspec plan [id]` | Generate plan + research + data model + contracts |
 | `solidspec security-review [id]` | Run a no-agent OWASP Top 10 heuristic audit of plan.md/spec.md; writes `security-review.md` (`security-first` schema, `--dry-run`) |
-| `solidspec tasks [id]` | Generate phased task breakdown with `[P]` parallel markers (`--schema` enforces DAG gates, e.g. security-first's security-review requirement) |
+| `solidspec tasks [id]` | Generate phased task breakdown with `[P]` parallel markers (`--schema` enforces DAG gates, e.g. security-first's security-review requirement; refuses to replace an existing `tasks.md` without `--force`) |
 | `solidspec tests [id]` | Generate test scaffolds from Given/When/Then scenarios (`--framework`) |
 | `solidspec implement [id]` | Execute tasks with hook support |
 | `solidspec analyze [id]` | Validate consistency with severity levels; trace tree and drift in IDSD mode; cross-checks `tasks.md` against the project's OKF knowledge graph if one exists (alias: `validate`) |
@@ -1229,7 +1229,7 @@ Both commands accept `--dry-run` (print scaffold without writing files) and an o
 | `solidspec change <cmd>` | Manage changes: `propose "Title"`, `list`, `archive <slug>` (`--feature-id`) |
 | `solidspec preset <cmd>` | Manage presets (`add`, `remove`, `list`, `search`, `info`) |
 | `solidspec extension <cmd>` | Manage extensions (`add`, `remove`, `enable`, `disable`, `list`) |
-| `solidspec okf <cmd>` | Generate/validate an OKF knowledge-graph bundle natively (`generate`, `validate`) — see [`extensions/okf/`](extensions/okf/) |
+| `solidspec okf <cmd>` | Generate/validate an OKF knowledge-graph bundle natively (`generate`, `validate`; `generate --prune` deletes entries for code that no longer exists) — see [`extensions/okf/`](extensions/okf/) |
 | `solidspec upgrade` | Refresh templates + agent commands after update |
 | `solidspec completions <shell>` | Generate shell completions (bash, zsh, fish, powershell) |
 | `solidspec check` | Verify system prerequisites |

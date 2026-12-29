@@ -3,7 +3,7 @@ use predicates::prelude::*;
 use tempfile::TempDir;
 
 mod common;
-use common::first_feature_dir;
+use common::{first_feature_dir, project_with_fake_agent};
 
 fn setup_project(dir: &std::path::Path, init_cmd: &mut Command) {
     init_cmd
@@ -652,56 +652,6 @@ fn continue_adds_a_missing_intent_to_the_same_feature() {
     assert!(dir.path().join("specs/001-user-login/intent.md").exists());
 }
 
-/// Set up a project whose default agent is a fake `gemini` CLI, built from
-/// `source`, and return it with the PATH that finds the fake first.
-/// On Windows the CLI is reached through an npm-style `.cmd` shim.
-fn project_with_fake_agent(source: &str) -> (TempDir, std::ffi::OsString) {
-    let dir = TempDir::new().unwrap();
-    let root = dir.path();
-    let bin = root.join("fake-bin");
-    std::fs::create_dir_all(bin.join("pkg")).unwrap();
-    std::fs::create_dir_all(root.join(".gemini")).unwrap();
-
-    std::fs::write(bin.join("agent.rs"), source).unwrap();
-    let exe = if cfg!(windows) {
-        std::fs::write(
-            bin.join("gemini.cmd"),
-            "@ECHO off\r\nSET dp0=%~dp0\r\n\"%dp0%\\pkg\\gemini.exe\"   %*\r\n",
-        )
-        .unwrap();
-        bin.join("pkg/gemini.exe")
-    } else {
-        bin.join("gemini")
-    };
-    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let built = std::process::Command::new(rustc)
-        .arg(bin.join("agent.rs"))
-        .arg("-o")
-        .arg(&exe)
-        .status()
-        .unwrap();
-    assert!(built.success());
-
-    let mut paths = vec![bin];
-    paths.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
-    let path = std::env::join_paths(paths).unwrap();
-
-    Command::cargo_bin("solidspec")
-        .unwrap()
-        .args(["init", "--here", "--no-git", "--agent", "gemini"])
-        .current_dir(root)
-        .assert()
-        .success();
-    let config = root.join("solidspec.toml");
-    let content = std::fs::read_to_string(&config).unwrap();
-    std::fs::write(
-        &config,
-        content.replace("default_agent = \"claude\"", "default_agent = \"gemini\""),
-    )
-    .unwrap();
-    (dir, path)
-}
-
 #[test]
 fn agent_cli_receives_the_whole_multi_line_prompt() {
     // On Windows, a .cmd shim can't be given multi-line arguments at all.
@@ -743,4 +693,90 @@ fn failed_agent_is_logged_as_failed_and_exits_non_zero() {
         std::fs::read_to_string(dir.path().join("specs/001-user-login/pipeline-log.md")).unwrap();
     assert!(log.contains("| specify | gemini | failed |"), "{log}");
     assert!(log.contains("| plan | gemini | failed |"), "{log}");
+}
+
+#[test]
+fn tasks_refuses_to_replace_an_existing_file_without_force() {
+    let dir = common::init_project();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(dir.path())
+            .assert()
+    };
+    run(&["specify", "Cart"]).success();
+    run(&["plan", "001"]).success();
+    run(&["tasks", "001"]).success();
+    let tasks = first_feature_dir(dir.path()).join("tasks.md");
+    let progress = std::fs::read_to_string(&tasks)
+        .unwrap()
+        .replace("- [ ]", "- [x]");
+    std::fs::write(&tasks, &progress).unwrap();
+
+    run(&["tasks", "001"])
+        .failure()
+        .stderr(predicate::str::contains("--force"));
+    assert_eq!(std::fs::read_to_string(&tasks).unwrap(), progress);
+
+    run(&["tasks", "001", "--force"]).success();
+    assert!(!std::fs::read_to_string(&tasks).unwrap().contains("- [x]"));
+}
+
+#[test]
+fn continue_retries_failed_agent_phases_but_not_hand_edited_ones() {
+    let (dir, path) = project_with_fake_agent(
+        r#"use std::io::Write;
+        fn main() {
+            if std::path::Path::new("agent-down").exists() { std::process::exit(3) }
+            let mut log = std::fs::OpenOptions::new().create(true).append(true)
+                .open("calls.txt").unwrap();
+            writeln!(log, "call").unwrap();
+        }"#,
+    );
+    let root = dir.path();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env("PATH", &path)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(root)
+            .assert()
+    };
+    let calls = || {
+        std::fs::read_to_string(root.join("calls.txt"))
+            .unwrap_or_default()
+            .lines()
+            .count()
+    };
+
+    std::fs::write(root.join("agent-down"), "").unwrap();
+    run(&["go", "Cart"]).failure();
+    run(&["continue"])
+        .failure()
+        .stderr(predicate::str::contains("specify, plan, tasks"));
+
+    // The user writes the plan by hand, then the agent works again.
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    let feature = first_feature_dir(root);
+    std::fs::write(feature.join("plan.md"), "# My own plan\n").unwrap();
+    let tasks = std::fs::read_to_string(feature.join("tasks.md")).unwrap();
+    std::fs::remove_file(root.join("agent-down")).unwrap();
+
+    run(&["continue"]).success();
+    assert_eq!(calls(), 2, "specify and tasks only");
+    assert_eq!(
+        std::fs::read_to_string(feature.join("plan.md")).unwrap(),
+        "# My own plan\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(feature.join("tasks.md")).unwrap(),
+        tasks,
+        "a retry must not write a new scaffold"
+    );
+
+    run(&["continue"]).success();
+    assert_eq!(calls(), 2, "nothing left to retry");
 }

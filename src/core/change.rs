@@ -5,6 +5,7 @@
 //! what was ADDED, MODIFIED, or REMOVED relative to the main spec.
 //! The archive command merges deltas back into the main spec.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -19,6 +20,14 @@ static FR_LINE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*-\s*\*\*(FR-\d{3})\*\*:").expect("invalid FR line regex"));
 static FR_ID_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(FR-\d{3})").expect("invalid FR id regex"));
+/// The requirement(s) a "Removed" line starts with: one ID, or a list such as
+/// `FR-008, FR-009 and FR-010`.
+static REMOVED_IDS_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^[\s\-*+_~`]*FR-\d{3}[*_~`]*(?:\s*(?:,|&|\band\b)\s*[*_~`]*FR-\d{3}[*_~`]*)*")
+        .expect("invalid removed ids regex")
+});
+static HTML_COMMENT_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").expect("invalid html comment regex"));
 static WAS_MARKER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i) \(was:").expect("invalid was-marker regex"));
 
@@ -101,10 +110,13 @@ impl ChangeMetadata {
 ///   - **FR-012**: new text (was: old text)
 ///   ## Removed Requirements
 ///   - FR-008
+///
+/// HTML comments are ignored.
 pub fn parse_delta_spec(content: &str) -> DeltaSpec {
-    let added = extract_added(content);
-    let modified = extract_modified(content);
-    let removed = extract_removed(content);
+    let content = HTML_COMMENT_RE.replace_all(content, "");
+    let added = extract_added(&content);
+    let modified = extract_modified(&content);
+    let removed = extract_removed(&content);
 
     DeltaSpec {
         added,
@@ -170,9 +182,23 @@ fn extract_removed(content: &str) -> Vec<String> {
         return vec![];
     }
 
-    FR_ID_RE
-        .captures_iter(&section)
-        .map(|caps| caps[1].to_string())
+    // Only the IDs a line starts with are removed. Others are explanation, as
+    // in "FR-008 (superseded by FR-012)". A line that starts with other text
+    // counts for its first ID.
+    section
+        .lines()
+        .flat_map(|line| {
+            let ids = |text: &str| -> Vec<String> {
+                FR_ID_RE
+                    .captures_iter(text)
+                    .map(|caps| caps[1].to_string())
+                    .collect()
+            };
+            match REMOVED_IDS_RE.find(line) {
+                Some(list) => ids(list.as_str()),
+                None => ids(line).into_iter().take(1).collect(),
+            }
+        })
         .collect()
 }
 
@@ -191,9 +217,33 @@ fn extract_section(content: &str, marker: &str) -> String {
 }
 
 /// Apply delta changes to a main spec content string.
-/// Returns the merged spec.
+/// Returns the merged spec, or an error naming every removed or modified
+/// requirement that `main_spec` doesn't define.
 pub fn merge_deltas(main_spec: &str, delta: &DeltaSpec) -> Result<String> {
     let mut lines: Vec<String> = main_spec.lines().map(String::from).collect();
+
+    let defined: HashSet<&str> = main_spec
+        .lines()
+        .filter_map(|line| FR_LINE_RE.captures(line))
+        .filter_map(|caps| caps.get(1))
+        .map(|id| id.as_str())
+        .collect();
+    let mut unknown: Vec<&str> = delta
+        .removed
+        .iter()
+        .chain(delta.modified.iter().map(|modified| &modified.id))
+        .map(String::as_str)
+        .filter(|id| !defined.contains(id))
+        .collect();
+    unknown.sort_unstable();
+    unknown.dedup();
+    if !unknown.is_empty() {
+        bail!(
+            "spec.md doesn't define {}, so the change can't be merged. Nothing was changed.\n  \
+             Fix: correct the IDs in delta-spec.md, or add new requirements under '## Added Requirements'.",
+            unknown.join(", ")
+        );
+    }
 
     // 1. Remove requirements in delta.removed
     for removed_id in &delta.removed {
@@ -485,6 +535,33 @@ mod tests {
     fn parse_removed_requirements() {
         let delta = parse_delta_spec(SAMPLE_DELTA);
         assert_eq!(delta.removed, vec!["FR-008"]);
+    }
+
+    #[test]
+    fn removed_ids_exclude_the_ones_only_mentioned() {
+        let delta = parse_delta_spec(
+            "## Removed Requirements\n\n\
+             - FR-008 (superseded by FR-012)\n\
+             - **FR-001**, FR-002 and FR-003: merged into FR-013\n\
+             - Drop FR-004, see FR-014\n\
+             <!-- - FR-005 -->\n",
+        );
+        assert_eq!(
+            delta.removed,
+            ["FR-008", "FR-001", "FR-002", "FR-003", "FR-004"]
+        );
+    }
+
+    #[test]
+    fn merge_deltas_rejects_requirements_the_spec_does_not_define() {
+        let delta = parse_delta_spec(
+            "## Modified Requirements\n\n- **FR-099**: new (was: old)\n\n\
+             ## Removed Requirements\n\n- FR-098\n- FR-001\n",
+        );
+        let error = merge_deltas("- **FR-001**: a\n", &delta)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("doesn't define FR-098, FR-099,"), "{error}");
     }
 
     #[test]

@@ -158,25 +158,9 @@ pub fn should_skip(phase: &str, feature_dir: &Path, force: bool, graph: &Artifac
             super::artifact_graph::all_tasks_checked(feature_dir)
         }
         "analyze" => false, // never skipped
-        "apex" => {
-            // Skip only when APEX fully completed: 09-finish.md must exist inside
-            // a run subdirectory of feature_dir/apex/. Merely having the directory
-            // present (an in-progress run) does NOT count as done.
-            // This path is populated when APEX is run with --save and --output-dir
-            // pointing to the feature directory; without --save it never auto-skips.
-            let apex_dir = feature_dir.join("apex");
-            if !apex_dir.exists() {
-                return false;
-            }
-            std::fs::read_dir(&apex_dir)
-                .ok()
-                .map(|d| {
-                    d.filter_map(|e| e.ok())
-                        .filter(|e| e.path().is_dir())
-                        .any(|run_dir| run_dir.path().join("09-finish.md").exists())
-                })
-                .unwrap_or(false)
-        }
+        // Finished means a saved run with its last step, or every task checked.
+        // Merely having an apex/ directory (an in-progress run) doesn't count.
+        "apex" => super::artifact_graph::apex_finished(feature_dir),
         // TDD RED phase: intentionally checked by report existence only —
         // the `tests/` scaffold is written on this same run before the
         // report, so requiring it non-empty here would never let this
@@ -187,6 +171,62 @@ pub fn should_skip(phase: &str, feature_dir: &Path, force: bool, graph: &Artifac
             .map(|node| ArtifactGraph::generates_present(node, feature_dir))
             .unwrap_or(false),
     }
+}
+
+/// Start of a failed phase's log output when its agent CLI failed, as opposed
+/// to SolidSpec itself.
+pub const AGENT_FAILED: &str = "Agent failed";
+
+/// True when `phase`'s agent failed the last time it ran, according to
+/// `pipeline-log.md`, and nobody has edited the phase's files since: they
+/// still hold the scaffold, although `should_skip` sees them as done.
+pub fn agent_failure_unresolved(phase: &str, feature_dir: &Path, graph: &ArtifactGraph) -> bool {
+    let Ok(log) = std::fs::read_to_string(feature_dir.join("pipeline-log.md")) else {
+        return false;
+    };
+    let mut run = None;
+    let mut failed_at = None;
+    for line in log.lines() {
+        if let Some(timestamp) = line.strip_prefix("## Run ") {
+            run = chrono::DateTime::parse_from_rfc3339(timestamp.trim()).ok();
+            continue;
+        }
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        if let ["", name, _, status, _, output, ..] = cells[..]
+            && name == phase
+        {
+            match status {
+                "failed" if output.starts_with(AGENT_FAILED) => failed_at = run,
+                "done" => failed_at = None,
+                _ => {}
+            }
+        }
+    }
+    let (Some(failed_at), Some(node)) = (failed_at, graph.get(schema_artifact_id(phase))) else {
+        return false;
+    };
+
+    let failed_at = std::time::SystemTime::from(failed_at);
+    let edited_since = |path: &Path| {
+        std::fs::metadata(path)
+            .and_then(|metadata| metadata.modified())
+            .is_ok_and(|modified| modified > failed_at)
+    };
+    !node.generates.iter().any(|pattern| {
+        let path = feature_dir.join(pattern);
+        if pattern.contains('*') || pattern.ends_with('/') {
+            // Close enough for a glob: any edit in its directory counts.
+            let dir = if pattern.ends_with('/') {
+                Some(path.as_path())
+            } else {
+                path.parent()
+            };
+            dir.and_then(|dir| std::fs::read_dir(dir).ok())
+                .is_some_and(|entries| entries.flatten().any(|entry| edited_since(&entry.path())))
+        } else {
+            edited_since(&path)
+        }
+    })
 }
 
 /// Get the phase type (auto or handoff).
@@ -208,11 +248,10 @@ pub fn next_step_hint(next: Option<&super::artifact_graph::ArtifactNode>) -> Str
     match next {
         Some(node) if node.id == "ship" => "Next: solidspec ship".to_string(),
         // `continue` can't write the code itself, so name the step that does.
-        Some(node) if node.id == "implement" => {
-            "Next: run /solidspec-implement in your AI agent, then: solidspec continue   \
-             (next phase: implement)"
-                .to_string()
-        }
+        Some(node) if phase_type(&node.id) == PhaseType::Handoff => format!(
+            "Next: run /solidspec-{0} in your AI agent, then: solidspec continue   (next phase: {0})",
+            node.id
+        ),
         Some(node) => format!("Next: solidspec continue   (next phase: {})", node.id),
         None => "Next: solidspec ship".to_string(),
     }

@@ -156,6 +156,10 @@ pub enum Commands {
         /// project's own default — see 'solidspec schemas')
         #[arg(long)]
         schema: Option<String>,
+
+        /// Replace an existing tasks.md, losing its edits and checked tasks
+        #[arg(long)]
+        force: bool,
     },
 
     /// Execute tasks from the task breakdown
@@ -452,9 +456,11 @@ pub fn run(cli: Cli) -> Result<()> {
             feature_id,
             dry_run,
         } => security_review::run(feature_id.as_deref(), dry_run),
-        Commands::Tasks { feature_id, schema } => {
-            tasks::run(feature_id.as_deref(), &resolved_schema(schema))
-        }
+        Commands::Tasks {
+            feature_id,
+            schema,
+            force,
+        } => tasks::run(feature_id.as_deref(), &resolved_schema(schema), force),
         Commands::Implement { feature_id, pass } => implement::run(feature_id.as_deref(), pass),
         Commands::Apex {
             feature_id,
