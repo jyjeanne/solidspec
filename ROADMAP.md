@@ -1,12 +1,12 @@
 # SolidSpec Roadmap
 
-## Current: v0.3.1
+## Current: v0.4.0
 
 SolidSpec has evolved from a single-methodology SDD tool into a **multi-methodology AI development platform**. Seven built-in schemas cover the full spectrum from lightweight spikes to fully-traced, intent-anchored, TDD-enforced production workflows — backed by a native, git-friendly knowledge graph of your own codebase that keeps `analyze` honest about what actually exists.
 
-### Unreleased — CLI Simplification & Native Knowledge Graph
+### v0.4.0 — CLI Simplification & Native Knowledge Graph
 
-Two threads of work landed on top of v0.3.1, not yet cut as a tagged release: making the CLI's common case flagless (inspired by a comparison against [OpenSpec](https://github.com/Fission-AI/openspec) — see `docs/simplification-study-openspec.md`), and giving SolidSpec its own native, in-process knowledge graph of the codebase it's scaffolding (see `docs/okf-rs-integration-plan.md` and `docs/kg-workflow-vision-gap-analysis.md`).
+Two threads of work landed on top of v0.3.1, followed by a round of pre-release fixes: making the CLI's common case flagless (inspired by a comparison against [OpenSpec](https://github.com/Fission-AI/openspec) — see `docs/simplification-study-openspec.md`), and giving SolidSpec its own native, in-process knowledge graph of the codebase it's scaffolding (see `docs/okf-rs-integration-plan.md` and `docs/kg-workflow-vision-gap-analysis.md`).
 
 **CLI simplification**
 
@@ -33,6 +33,18 @@ Two threads of work landed on top of v0.3.1, not yet cut as a tagged release: ma
 | Structural cross-check in `analyze` | Cross-checks `tasks.md`'s backtick-quoted symbols and referenced source files against the bundle (`core::okf::BundleIndex`, reads the bundle back via `okf_parser::read_bundle` — no re-analysis, no external `search`/`explore`/`okf-mcp`), rendered as its own "Structural cross-check (okf-rs)" report section. Catches an orphaned/hallucinated reference a purely textual read of `tasks.md` can't. |
 | Post-handoff refresh loop | `implement`, `apex`, `tdd-tests`, and `tdd-refactor` all regenerate an already-existing bundle in place right after their confirmation step — the point where the AI agent has just finished changing code — so the graph never goes stale for any schema that changes code, not only `implement`. Never creates a bundle where none existed. |
 | `docs/kg-workflow-vision-gap-analysis.md` | Full architecture review comparing the codebase against a "knowledge graph answers what's true, DAG answers what's next, connected via MCP" vision — what's already in place, what's a real gap, and a prioritized recommendation list (2 of 3 near-term items already shipped above). |
+
+**Behaviour changes to know when upgrading**
+
+| Change | Description |
+|--------|-------------|
+| Existing files are kept | `plan` and `tasks` refuse to replace `plan.md`/`tasks.md`, and `tests` keeps existing test files, unless `--force` is given. Re-running `init` keeps `solidspec.toml`. |
+| `ship` needs a complete review | An agent reply without a `SCORE: N` line gives HOLD. It used to count as a perfect score when it held no findings. |
+| Failed agents are reported | With `--auto`, a failed agent CLI is logged as failed and gives a non-zero exit code; `continue` tries those phases again. |
+| `implement`/`apex` completion | Done once every task is checked (or, for APEX, a saved run is finished), not as soon as `tasks.md` exists. |
+| Unknown schemas are errors | A mistyped `--schema` no longer runs `spec-driven`. Custom schemas run only the phases they declare. |
+| `change archive` checks IDs | It stops, changing nothing, when the spec doesn't define a removed or modified requirement. |
+| Linux binary | Needs glibc 2.35 or later: Ubuntu 22.04+, Debian 12+. |
 
 ### v0.3.1 — Security-First Fixes
 
@@ -173,7 +185,7 @@ Workflows: `apex-driven` (9 artifacts), `intent-apex` (11 artifacts)
 
 ---
 
-## Next: v0.4.0
+## Next: v0.5.0
 
 ### Planned
 

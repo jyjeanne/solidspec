@@ -48,7 +48,7 @@ You describe a feature to your AI coding agent. It generates code. But the code 
 curl -fsSL https://raw.githubusercontent.com/jyjeanne/solidspec/master/scripts/install.sh | sh
 ```
 
-Downloads the prebuilt binary for your platform from [GitHub Releases](https://github.com/jyjeanne/solidspec/releases) into `~/.local/bin`. Override the location with `INSTALL_DIR=/some/path`.
+Downloads the prebuilt binary for your platform from [GitHub Releases](https://github.com/jyjeanne/solidspec/releases) into `~/.local/bin`. Override the location with `INSTALL_DIR=/some/path`. The Linux binary needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+); on older systems, install with Rust as below.
 
 ### Any platform — with Rust installed
 

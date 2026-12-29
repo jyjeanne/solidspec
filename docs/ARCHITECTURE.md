@@ -365,13 +365,12 @@ solidspec pipeline [--new "desc"] [--from X] [--to Y]
         │
         ▼
 ┌─ Select phase list ─────────────────────────────────┐
-│  schema == "intent-driven"                           │
-│    → intent-driven: intent→specify→clarify→plan→tasks│
-│                   →tests→implement→evidence→analyze  │
-│                   →review  (10 phases)               │
-│  else                                                │
-│    → PHASES: specify→clarify→plan→tasks→tests        │
-│              →implement→analyze→review  (8 phases)   │
+│  phases_for_graph: every phase whose artifact the    │
+│  schema declares, in ALL_PHASES order unless its     │
+│  `requires` demand another. Examples:                │
+│    spec-driven: specify→clarify→plan→tasks→tests     │
+│      →implement→analyze→review                       │
+│    minimal: specify→plan→tasks→implement             │
 └─────────────────────┬───────────────────────────────┘
                       │
         ▼─────────────┘
