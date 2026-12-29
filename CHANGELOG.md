@@ -15,6 +15,7 @@ Run `solidspec upgrade` in each project to refresh its templates and agent comma
 - **Unknown schemas are errors**, instead of running `spec-driven`.
 - **`change archive` checks requirement IDs** and changes nothing when the spec doesn't define one.
 - **Mistral Vibe is no longer supported.** SolidSpec supports 19 agents.
+- **No more prebuilt macOS binaries.** Install with `cargo install --git https://github.com/jyjeanne/solidspec` instead.
 - **The Linux binary needs glibc 2.35 or later** (Ubuntu 22.04+, Debian 12+).
 
 ### Added
@@ -24,7 +25,7 @@ Run `solidspec upgrade` in each project to refresh its templates and agent comma
 - `/spcx:<schema>:new`, `:apply` and `:finalise` slash commands for every workflow, plus `/spcx:explore`.
 - `solidspec okf generate` and `validate` build a knowledge graph of your code locally. `init` creates one for existing projects, `analyze` checks `tasks.md` against it, and `--prune` removes entries for deleted code.
 - "Next:" hints after `status` and `pipeline` name the next step.
-- One-line installer for Linux and macOS that verifies SHA-256 checksums, and prebuilt binaries for Linux, macOS and Windows.
+- One-line installer for Linux that verifies SHA-256 checksums.
 
 ### Fixed
 

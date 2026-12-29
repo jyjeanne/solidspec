@@ -56,12 +56,6 @@ jobs:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             archive_ext: tar.gz
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            archive_ext: tar.gz
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            archive_ext: tar.gz
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             archive_ext: zip
@@ -130,11 +124,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if command -v sha256sum >/dev/null; then
-            sha256sum "$ASSET" > "$ASSET.sha256"
-          else
-            shasum -a 256 "$ASSET" > "$ASSET.sha256"
-          fi
+          sha256sum "$ASSET" > "$ASSET.sha256"
           cat "$ASSET.sha256"
 
       - name: Upload archive as workflow artifact

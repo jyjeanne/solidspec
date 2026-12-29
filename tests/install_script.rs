@@ -8,6 +8,10 @@ use tempfile::TempDir;
 /// Prepare a fake release, then run the installer against it. `checksum` is
 /// the content of the published `.sha256` file; `None` publishes none.
 fn install(checksum: Option<&str>) -> Option<(TempDir, Output)> {
+    install_on("Linux", checksum)
+}
+
+fn install_on(os: &str, checksum: Option<&str>) -> Option<(TempDir, Output)> {
     let dir = TempDir::new().unwrap();
     let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("scripts/install.sh");
     std::fs::copy(script, dir.path().join("install.sh")).unwrap();
@@ -16,7 +20,7 @@ set -eu
 mkdir bin release solidspec-x86_64-unknown-linux-gnu
 printf '#!/bin/sh\necho "solidspec 9.9.9"\n' > solidspec-x86_64-unknown-linux-gnu/solidspec
 tar -czf release/solidspec-x86_64-unknown-linux-gnu.tar.gz solidspec-x86_64-unknown-linux-gnu
-printf '#!/bin/sh\n[ "$1" = -s ] && echo Linux || echo x86_64\n' > bin/uname
+printf '#!/bin/sh\n[ "$1" = -s ] && echo "$FAKE_OS" || echo x86_64\n' > bin/uname
 # curl -fsSL <url> -o <file>
 printf '#!/bin/sh\ncp "$FAKE_RELEASE/${2##*/}" "$4"\n' > bin/curl
 chmod +x bin/uname bin/curl
@@ -33,6 +37,7 @@ sh ./install.sh
 "#;
     let output = Command::new("sh")
         .args(["-c", setup])
+        .env("FAKE_OS", os)
         .env("CHECKSUM", checksum.unwrap_or_default())
         .current_dir(dir.path())
         .output();
@@ -81,4 +86,15 @@ fn warns_when_the_release_has_no_checksum() {
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert!(text(&output.stderr).contains("wasn't verified"));
     assert!(dir.path().join("installed/solidspec").exists());
+}
+
+#[test]
+fn macos_is_pointed_to_cargo_install() {
+    let Some((dir, output)) = install_on("Darwin", Some("correct")) else {
+        return;
+    };
+    assert!(!output.status.success());
+    let stderr = text(&output.stderr);
+    assert!(stderr.contains("cargo install --git"), "{stderr}");
+    assert!(!dir.path().join("installed").exists());
 }

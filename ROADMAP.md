@@ -44,6 +44,7 @@ Two threads of work landed on top of v0.3.1, followed by a round of pre-release 
 | Phase completion | `implement` and `apex` are done once every task is checked (or, for APEX, a saved run is finished), not as soon as `tasks.md` exists. `tdd-refactor` is done once its report is filled in. |
 | Unknown schemas are errors | A mistyped `--schema` no longer runs `spec-driven`. Custom schemas run only the phases they declare. |
 | `change archive` checks IDs | It stops, changing nothing, when the spec doesn't define a removed or modified requirement. |
+| macOS | No more prebuilt binaries or CI runs: install with `cargo install --git`. |
 | Linux binary | Needs glibc 2.35 or later: Ubuntu 22.04+, Debian 12+. |
 
 ### v0.3.1 — Security-First Fixes

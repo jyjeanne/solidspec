@@ -32,7 +32,7 @@ cargo fmt --check
 cargo run -- <subcommand>
 ```
 
-The project enforces `nonstandard_style = deny` and `redundant_clone = deny` via `Cargo.toml` lints. Clippy must pass cleanly. CI also runs tests on Linux/macOS/Windows with `--locked`, `cargo audit --deny warnings` (ignores are justified in `.cargo/audit.toml`), and `shellcheck` on `scripts/bash/*.sh` and `scripts/generate-graph.sh`.
+The project enforces `nonstandard_style = deny` and `redundant_clone = deny` via `Cargo.toml` lints. Clippy must pass cleanly. CI also runs tests on Linux and Windows with `--locked`, `cargo audit --deny warnings` (ignores are justified in `.cargo/audit.toml`), and `shellcheck` on `scripts/bash/*.sh` and `scripts/generate-graph.sh`.
 
 ## Architecture
 

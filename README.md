@@ -42,19 +42,21 @@ You describe a feature to your AI coding agent. It generates code. But the code 
 
 ## Install
 
-### Linux / macOS — one line, no Rust toolchain
+### Linux — one line, no Rust toolchain
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jyjeanne/solidspec/master/scripts/install.sh | sh
 ```
 
-Downloads the prebuilt binary for your platform from [GitHub Releases](https://github.com/jyjeanne/solidspec/releases) into `~/.local/bin`. The download is checked against its published SHA-256 checksum. Override the location with `INSTALL_DIR=/some/path`. The Linux binary needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+); on older systems, install with Rust as below.
+Downloads the prebuilt x86_64 binary from [GitHub Releases](https://github.com/jyjeanne/solidspec/releases) into `~/.local/bin`. The download is checked against its published SHA-256 checksum. Override the location with `INSTALL_DIR=/some/path`. The Linux binary needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+); on older systems, install with Rust as below.
 
-### Any platform — with Rust installed
+### macOS, or any platform with Rust installed
 
 ```bash
 cargo install --git https://github.com/jyjeanne/solidspec
 ```
+
+There is no prebuilt binary for macOS, and it isn't covered by the automated tests.
 
 Not published to crates.io yet — SolidSpec vendors [okf-rs](https://github.com/jyjeanne/okf-rs)'s knowledge-graph crates as git dependencies (see `docs/okf-rs-integration-plan.md`), and crates.io requires every dependency to itself be a published crate. `cargo install --git` has no such restriction.
 

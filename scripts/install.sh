@@ -1,11 +1,12 @@
 #!/usr/bin/env sh
-# Install the latest solidspec release binary for Linux or macOS — no Rust
+# Install the latest solidspec release binary for Linux — no Rust
 # toolchain required. Downloads a prebuilt binary from GitHub Releases
 # (published by .github/workflows/release.yml for every `vX.Y.Z` tag).
 #
 #   curl -fsSL https://raw.githubusercontent.com/jyjeanne/solidspec/master/scripts/install.sh | sh
 #
 # Install location defaults to $HOME/.local/bin; override with INSTALL_DIR.
+# macOS: no prebuilt binary, use `cargo install` (see README.md).
 # Windows: download solidspec-x86_64-pc-windows-msvc.zip from
 # https://github.com/jyjeanne/solidspec/releases/latest and add it to PATH
 # manually (see README.md).
@@ -30,18 +31,13 @@ case "$os" in
     ext="tar.gz"
     ;;
   Darwin)
-    case "$arch" in
-      arm64) target="aarch64-apple-darwin" ;;
-      x86_64) target="x86_64-apple-darwin" ;;
-      *)
-        echo "error: no prebuilt solidspec binary for macOS/$arch." >&2
-        exit 1
-        ;;
-    esac
-    ext="tar.gz"
+    echo "error: there is no prebuilt solidspec binary for macOS." >&2
+    echo "Install it with Rust instead (https://rustup.rs):" >&2
+    echo "  cargo install --git https://github.com/${REPO}" >&2
+    exit 1
     ;;
   *)
-    echo "error: this script supports Linux and macOS only." >&2
+    echo "error: this script supports Linux only." >&2
     echo "Windows: download solidspec-x86_64-pc-windows-msvc.zip from" >&2
     echo "  https://github.com/${REPO}/releases/latest" >&2
     exit 1
