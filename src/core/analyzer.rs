@@ -454,13 +454,7 @@ pub fn compute_drift(feature_dir: &Path) -> Option<IntentDrift> {
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| {
-            e.path().extension().and_then(|x| x.to_str()) == Some("md")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("ts")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("py")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("rs")
-                || e.path().extension().and_then(|x| x.to_str()) == Some("go")
-        })
+        .filter(|e| super::test_generator::is_test_file(&e.path()))
         .filter_map(|e| std::fs::read_to_string(e.path()).ok())
         .collect();
 

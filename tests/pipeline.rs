@@ -780,3 +780,63 @@ fn continue_retries_failed_agent_phases_but_not_hand_edited_ones() {
     run(&["continue"]).success();
     assert_eq!(calls(), 2, "nothing left to retry");
 }
+
+#[test]
+fn plan_and_tests_keep_existing_files_without_force() {
+    let dir = common::init_project();
+    let root = dir.path();
+    let run = |args: &[&str]| {
+        Command::cargo_bin("solidspec")
+            .unwrap()
+            .args(args)
+            .env_remove("SOLIDSPEC_FEATURE")
+            .current_dir(root)
+            .assert()
+    };
+    let read = |path: &std::path::Path| std::fs::read_to_string(path).unwrap();
+    run(&["specify", "Cart"]).success();
+    run(&["plan", "001"]).success();
+    run(&["tests", "001"]).success();
+    let feature = first_feature_dir(root);
+    let test_file = std::fs::read_dir(feature.join("tests"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let agent_file = root.join(".solidspec/AGENT.md");
+    for file in [
+        &feature.join("plan.md"),
+        &feature.join("research.md"),
+        &test_file,
+        &agent_file,
+    ] {
+        std::fs::write(file, "MINE").unwrap();
+    }
+
+    run(&["plan", "001"])
+        .failure()
+        .stderr(predicate::str::contains("--force"));
+    run(&["tests", "001"])
+        .success()
+        .stdout(predicate::str::contains("Kept existing"));
+    assert_eq!(read(&feature.join("plan.md")), "MINE");
+    assert_eq!(read(&feature.join("research.md")), "MINE");
+    assert_eq!(read(&test_file), "MINE");
+
+    // Without plan.md, the pipeline writes it and keeps its other documents.
+    std::fs::remove_file(feature.join("plan.md")).unwrap();
+    run(&["pipeline", "001", "--only", "plan", "--auto", "--no-agent"]).success();
+    assert!(read(&feature.join("plan.md")).contains("# "));
+    assert_eq!(read(&feature.join("research.md")), "MINE");
+
+    // --force replaces generated files, but not others that look alike.
+    let lookalike = feature.join("tests/users.test.txt");
+    std::fs::write(&lookalike, "MINE").unwrap();
+    run(&["plan", "001", "--force"]).success();
+    run(&["tests", "001", "--force"]).success();
+    assert_ne!(read(&feature.join("research.md")), "MINE");
+    assert_ne!(read(&test_file), "MINE");
+    assert_eq!(read(&lookalike), "MINE");
+    assert_eq!(read(&agent_file), "MINE");
+}

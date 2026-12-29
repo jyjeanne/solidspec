@@ -110,7 +110,9 @@ pub fn build_phase_prompt(
                  1. Add concrete test implementations for each Given/When/Then scenario\n\
                  2. Replace placeholder text with real test assertions\n\
                  3. Add edge case tests based on the spec\n\
-                 4. Ensure tests are runnable with the project's test framework\n\n\
+                 4. Ensure tests are runnable with the project's test framework\n\
+                 5. Keep each scenario's `STATUS: NOT IMPLEMENTED` line until its test passes \
+                 against the real implementation\n\n\
                  Only edit existing files in {specs_path}/tests/."
             )
         }

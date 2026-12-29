@@ -9,3 +9,4 @@ Review and enhance test scaffolds in the feature's tests/ directory:
 2. Replace placeholder text with real test assertions
 3. Add edge case tests based on the spec
 4. Ensure tests are runnable with the project's test framework
+5. Keep each scenario's `STATUS: NOT IMPLEMENTED` line until its test passes against the real implementation

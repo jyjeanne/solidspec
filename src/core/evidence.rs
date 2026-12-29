@@ -48,12 +48,7 @@ pub fn collect_evidence(feature_dir: &Path) -> Result<EvidenceReport> {
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| {
-            matches!(
-                e.path().extension().and_then(|x| x.to_str()),
-                Some("md" | "ts" | "py" | "rs" | "go")
-            )
-        })
+        .filter(|e| super::test_generator::is_test_file(&e.path()))
         .filter_map(|e| std::fs::read_to_string(e.path()).ok())
         .collect();
 

@@ -500,8 +500,7 @@ pub fn build_trace_graph(feature_dir: &Path) -> Option<TraceGraph> {
     if let Ok(entries) = std::fs::read_dir(&tests_dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            let ext = path.extension().and_then(|x| x.to_str()).unwrap_or("");
-            if !matches!(ext, "md" | "ts" | "py" | "rs" | "go") {
+            if !super::test_generator::is_test_file(&path) {
                 continue;
             }
             let name = entry.file_name().to_string_lossy().to_string();

@@ -133,6 +133,10 @@ pub enum Commands {
     Plan {
         /// Feature ID (e.g., 001) — auto-detected if omitted
         feature_id: Option<String>,
+
+        /// Replace an existing plan.md and its supporting documents
+        #[arg(long)]
+        force: bool,
     },
 
     /// Run an OWASP Top 10 heuristic security audit of plan.md (security-first workflow)
@@ -231,6 +235,10 @@ pub enum Commands {
         /// Preview without writing files
         #[arg(long)]
         dry_run: bool,
+
+        /// Replace the test files of earlier runs instead of keeping them
+        #[arg(long)]
+        force: bool,
     },
 
     /// Collect evidence satisfaction from implemented test scaffolds (IDSD workflow)
@@ -451,7 +459,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Commands::Intent { title, feature } => intent::run(&title, feature.as_deref()),
         Commands::Specify { feature_name } => specify::run(&feature_name),
         Commands::Clarify { feature_id } => clarify::run(feature_id.as_deref()),
-        Commands::Plan { feature_id } => plan::run(feature_id.as_deref(), None),
+        Commands::Plan { feature_id, force } => plan::run(feature_id.as_deref(), force),
         Commands::SecurityReview {
             feature_id,
             dry_run,
@@ -481,11 +489,13 @@ pub fn run(cli: Cli) -> Result<()> {
             framework,
             output,
             dry_run,
+            force,
         } => tests_cmd::run(
             feature_id.as_deref(),
             framework.as_deref(),
             output.as_deref(),
             dry_run,
+            force,
         ),
         Commands::Evidence { feature_id, update } => evidence::run(feature_id.as_deref(), update),
         Commands::Analyze { feature_id } => analyze::run(feature_id.as_deref()),

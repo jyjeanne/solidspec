@@ -188,6 +188,7 @@ pub fn run(
                 &agent,
                 new_desc,
                 auto,
+                force,
                 &agent_mode,
                 schema,
             )
@@ -433,6 +434,7 @@ fn execute_phase(
     agent: &str,
     new_desc: Option<&str>,
     auto: bool,
+    force: bool,
     agent_mode: &AgentMode,
     schema: &str,
 ) -> Result<String> {
@@ -478,7 +480,7 @@ fn execute_phase(
             Ok("clarification complete".into())
         }
         "plan" => {
-            crate::cli::plan::run(Some(feature_dir_name), Some(schema))?;
+            crate::cli::plan::generate(Some(feature_dir_name), Some(schema), force)?;
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
@@ -494,8 +496,11 @@ fn execute_phase(
             Ok("security-review.md created".into())
         }
         "tasks" => {
-            // `should_skip` already decided that tasks.md is to be written.
-            crate::cli::tasks::run(Some(feature_dir_name), schema, true)?;
+            // The phase also runs when a schema override declares another,
+            // missing file: that is no reason to replace tasks.md.
+            if force || !feature_dir.join("tasks.md").exists() {
+                crate::cli::tasks::run(Some(feature_dir_name), schema, force)?;
+            }
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;
@@ -503,7 +508,7 @@ fn execute_phase(
             Ok("tasks.md generated".into())
         }
         "tests" => {
-            crate::cli::tests_cmd::run(Some(feature_dir_name), None, None, false)?;
+            crate::cli::tests_cmd::run(Some(feature_dir_name), None, None, false, force)?;
 
             if *agent_mode != AgentMode::Disabled {
                 invoke_or_handoff(agent, phase, feature_dir_name, project_root, None, auto)?;

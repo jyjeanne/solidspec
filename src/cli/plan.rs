@@ -8,9 +8,43 @@ use crate::presets::manager as preset_manager;
 use crate::templates;
 use crate::templates::resolver;
 
+/// `solidspec plan`: refuses to run when plan.md exists, unless `force` is set.
+pub fn run(feature_id: Option<&str>, force: bool) -> Result<()> {
+    let project_root = config::find_project_root(&std::env::current_dir()?)
+        .context("Not inside a SolidSpec project. Run 'solidspec init' first.")?;
+    let feature_dir_name = feature::resolve_feature(feature_id, &project_root)?;
+    let plan_path = project_root
+        .join("specs")
+        .join(&feature_dir_name)
+        .join("plan.md");
+    if plan_path.exists() && !force {
+        anyhow::bail!(
+            "specs/{feature_dir_name}/plan.md already exists.\n  \
+             Fix: edit it directly, or pass --force to replace it and its supporting documents \
+             (research.md, data-model.md, quickstart.md, contracts/api.md)."
+        );
+    }
+    generate(Some(&feature_dir_name), None, force)
+}
+
+/// Write `path` unless it already exists and `force` is off. A file that is
+/// kept may hold someone's work.
+fn write_scaffold(path: &std::path::Path, content: &str, force: bool, label: &str) -> Result<()> {
+    if path.exists() && !force {
+        println!("  Kept existing {label}");
+        return Ok(());
+    }
+    std::fs::write(path, content)?;
+    println!("  Created {label}");
+    Ok(())
+}
+
+/// Generate plan.md and its supporting documents, keeping the ones that exist
+/// unless `force` is set.
+///
 /// `schema` is passed explicitly from the pipeline so the correct template is selected
 /// regardless of what `solidspec.toml` contains.
-pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
+pub fn generate(feature_id: Option<&str>, schema: Option<&str>, force: bool) -> Result<()> {
     let cwd = std::env::current_dir()?;
     let project_root = config::find_project_root(&cwd)
         .context("Not inside a SolidSpec project. Run 'solidspec init' first.")?;
@@ -116,8 +150,12 @@ pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
         "# Research: {}\n\n**Date**: {}\n\n## Technology Investigation\n\n[Research findings to be filled]\n",
         feature_dir_name, vars["date"]
     );
-    std::fs::write(feature_dir.join("research.md"), &research_content)?;
-    println!("  Created research.md (Phase 0)");
+    write_scaffold(
+        &feature_dir.join("research.md"),
+        &research_content,
+        force,
+        "research.md (Phase 0)",
+    )?;
 
     // Phase 1: Generate plan.md + supporting docs (resolved through hierarchy)
     let preset_priorities =
@@ -140,7 +178,13 @@ pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
                     resolver::TemplateSource::EmbeddedDefault,
                 )
             });
-    let plan_content = templates::render(&plan_template, &vars)?;
+    // The checks below are about the plan that will be on disk.
+    let plan_path = feature_dir.join("plan.md");
+    let plan_content = if plan_path.exists() && !force {
+        std::fs::read_to_string(&plan_path)?
+    } else {
+        templates::render(&plan_template, &vars)?
+    };
 
     // Constitution check #2 (post-design) — check BEFORE writing to disk
     let gate_results_2 = constitution::check_plan_compliance(&const_doc, &plan_content);
@@ -169,8 +213,7 @@ pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
         }
     }
 
-    std::fs::write(feature_dir.join("plan.md"), &plan_content)?;
-    println!("  Created plan.md (Phase 1)");
+    write_scaffold(&plan_path, &plan_content, force, "plan.md (Phase 1)")?;
 
     // Data model — extract entity descriptions from spec
     let spec_content = std::fs::read_to_string(&spec_path)?;
@@ -196,8 +239,12 @@ pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
                 .join("\n")
         }
     );
-    std::fs::write(feature_dir.join("data-model.md"), &data_model)?;
-    println!("  Created data-model.md");
+    write_scaffold(
+        &feature_dir.join("data-model.md"),
+        &data_model,
+        force,
+        "data-model.md",
+    )?;
 
     // Quickstart
     let quickstart = format!(
@@ -215,22 +262,25 @@ pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    std::fs::write(feature_dir.join("quickstart.md"), &quickstart)?;
-    println!("  Created quickstart.md");
+    write_scaffold(
+        &feature_dir.join("quickstart.md"),
+        &quickstart,
+        force,
+        "quickstart.md",
+    )?;
 
     // Contracts directory
     let contracts_dir = feature_dir.join("contracts");
     std::fs::create_dir_all(&contracts_dir)?;
-    std::fs::write(
-        contracts_dir.join("api.md"),
-        format!(
-            "# API Contracts: {}\n\n[To be defined based on plan]\n",
-            feature_dir_name
-        ),
+    write_scaffold(
+        &contracts_dir.join("api.md"),
+        &format!("# API Contracts: {feature_dir_name}\n\n[To be defined based on plan]\n"),
+        force,
+        "contracts/api.md",
     )?;
-    println!("  Created contracts/");
 
-    // Update AGENT.md
+    // AGENT.md is shared by every feature and may have been edited, so it is
+    // only restored when missing, even with `force`.
     let agent_vars = HashMap::from([
         ("project_name".to_string(), root_config.project.name),
         (
@@ -239,8 +289,11 @@ pub fn run(feature_id: Option<&str>, schema: Option<&str>) -> Result<()> {
         ),
     ]);
     let agent_content = templates::render(templates::embedded::AGENT_FILE_TEMPLATE, &agent_vars)?;
-    std::fs::write(project_root.join(".solidspec/AGENT.md"), &agent_content)?;
-    println!("  Updated AGENT.md");
+    let agent_path = project_root.join(".solidspec/AGENT.md");
+    if !agent_path.exists() {
+        std::fs::write(&agent_path, &agent_content)?;
+        println!("  Created AGENT.md");
+    }
 
     println!("  Plan complete. Run 'solidspec tasks {feature_dir_name}' next.");
     Ok(())

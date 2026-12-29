@@ -1186,10 +1186,10 @@ These per-phase commands are what `go`/`continue`/`pipeline` (and, in Claude Cod
 | `solidspec init [name]` | Initialize project with constitution, templates, agent commands (`--schema`, default `minimal`; on an existing codebase, also generates a knowledge-graph bundle and registers it as an MCP server — see below) |
 | `solidspec specify <desc>` | Create feature spec with user stories and quality checklist |
 | `solidspec clarify [id]` | Resolve `[NEEDS CLARIFICATION]` markers |
-| `solidspec plan [id]` | Generate plan + research + data model + contracts |
+| `solidspec plan [id]` | Generate plan + research + data model + contracts (refuses to replace an existing `plan.md` without `--force`) |
 | `solidspec security-review [id]` | Run a no-agent OWASP Top 10 heuristic audit of plan.md/spec.md; writes `security-review.md` (`security-first` schema, `--dry-run`) |
 | `solidspec tasks [id]` | Generate phased task breakdown with `[P]` parallel markers (`--schema` enforces DAG gates, e.g. security-first's security-review requirement; refuses to replace an existing `tasks.md` without `--force`) |
-| `solidspec tests [id]` | Generate test scaffolds from Given/When/Then scenarios (`--framework`) |
+| `solidspec tests [id]` | Generate test scaffolds from Given/When/Then scenarios (`--framework`; existing files are kept unless `--force` is given) |
 | `solidspec implement [id]` | Execute tasks with hook support |
 | `solidspec analyze [id]` | Validate consistency with severity levels; trace tree and drift in IDSD mode; cross-checks `tasks.md` against the project's OKF knowledge graph if one exists (alias: `validate`) |
 | `solidspec review [id]` | Review spec quality with dimension scoring |

@@ -2,6 +2,8 @@ use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
+mod common;
+
 fn setup_project(dir: &std::path::Path) {
     Command::cargo_bin("solidspec")
         .unwrap()
@@ -162,4 +164,48 @@ fn status_shows_evidence_artifact_in_idsd_schema() {
         .assert()
         .success()
         .stdout(predicate::str::contains("evidence"));
+}
+
+#[test]
+fn evidence_counts_implemented_javascript_and_generic_tests() {
+    for (framework, extension) in [("jest", "js"), ("generic", "txt")] {
+        let dir = common::init_project();
+        let run = |args: &[&str]| {
+            common::solidspec()
+                .args(args)
+                .env_remove("SOLIDSPEC_FEATURE")
+                .current_dir(dir.path())
+                .assert()
+                .success()
+        };
+        run(&["intent", "Cart"]);
+        let feature = common::first_feature_dir(dir.path());
+        std::fs::write(
+            feature.join("intent.md"),
+            "# Intent: Cart\n\n**Status**: draft\n\n## Goal\n\nSell.\n\n\
+             ## Evidence\n\n- Checkout completes\n",
+        )
+        .unwrap();
+        std::fs::write(
+            feature.join("spec.md"),
+            "### User Story 1 - Cart (Priority: P1)\n\n\
+             1. **Given** a cart, **When** paying, **Then** checkout completes\n",
+        )
+        .unwrap();
+        run(&["tests", "001", "--framework", framework]);
+        run(&["evidence", "001"]).stdout(predicate::str::contains("Baseline"));
+
+        let test = std::fs::read_dir(feature.join("tests"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .find(|path| path.extension().is_some_and(|ext| ext == extension))
+            .unwrap();
+        let content = std::fs::read_to_string(&test).unwrap();
+        std::fs::write(
+            &test,
+            content.replace("STATUS: NOT IMPLEMENTED", "STATUS: IMPLEMENTED"),
+        )
+        .unwrap();
+        run(&["evidence", "001"]).stdout(predicate::str::contains("100%"));
+    }
 }
