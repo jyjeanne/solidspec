@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: feature
-resource: src/core/feature.rs#L1-L396
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/core/feature.rs#L1-L396
+x-okf-rs-fingerprint: sha256:56114768e300b9975713d3571e41d9b6a709d5c2278b29033c603b126578a6af
+x-okf-rs-body-hash: sha256:249b4f132ab83e964dd5ea3de59923c838bf8d38b8549c96985bd979b6f42c72
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

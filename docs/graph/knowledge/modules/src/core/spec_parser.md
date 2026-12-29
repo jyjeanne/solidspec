@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: spec_parser
-resource: src/core/spec_parser.rs#L1-L349
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/spec_parser.rs#L1-L349
+x-okf-rs-fingerprint: sha256:419bfc973542b90a7237f3e8db3a23ff6b43c1204adbb8d999e3232d0932ea43
+x-okf-rs-body-hash: sha256:014b49a37cc492f6b183a55be6c3e23627dfd80b44b8020b81eb227ea126cac7
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

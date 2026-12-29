@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: write_log
-resource: src/core/pipeline.rs#L350-L363
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/pipeline.rs#L396-L409
+x-okf-rs-fingerprint: sha256:7f04d74dd544f9cd6f52f3ef61aa48f6b76ae8d2b07261177130da3ecef74806
+x-okf-rs-body-hash: sha256:5c10aaf1b4b26172a70f14909d39ccc6e7dc830125fa4e98bbaeda3ef434cc4e
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/pipeline/format_log_entry
     resolved_by: tree-sitter

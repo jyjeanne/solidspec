@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run
-resource: src/cli/implement.rs#L9-L69
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/cli/implement.rs#L9-L69
+x-okf-rs-fingerprint: sha256:d9425602dbd0ad3ec30ad671eec9d5f9253a3d8514249ed7063165916260d273
+x-okf-rs-body-hash: sha256:3fde3c04c63b43a991c3a04205f4f32ddf12cf6d060ca6a41e5565240661ddc9
+x-okf-rs-relationships:
   calls:
   - target: functions/src/config/find_project_root
     resolved_by: tree-sitter

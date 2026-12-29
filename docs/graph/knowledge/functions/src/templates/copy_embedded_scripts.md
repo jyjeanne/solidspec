@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: copy_embedded_scripts
-resource: src/templates/mod.rs#L118-L132
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-29T09:36:45Z"
+x-okf-rs-source: src/templates/mod.rs#L118-L132
+x-okf-rs-fingerprint: sha256:bf57b8ba203a3c42c746dc92e43b80c2e9d8a2a05a709864e8aa8580725716b7
+x-okf-rs-body-hash: sha256:acc37d4b26dd9b5ecf5ce69374d0dc830dfb583496c4d9cc9d7b3fd6f1d3818b
+x-okf-rs-relationships:
   calls:
   - target: functions/src/templates/bash_scripts
     resolved_by: tree-sitter

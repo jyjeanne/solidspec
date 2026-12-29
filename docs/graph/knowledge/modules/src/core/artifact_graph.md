@@ -1,11 +1,17 @@
 ---
 type: Rust Module
 title: artifact_graph
-resource: src/core/artifact_graph.rs#L1-L1028
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L1-L1150
+x-okf-rs-fingerprint: sha256:56afb6ef0a9a395e0074b8d217dde8f59932267236194abd7179d90274226f69
+x-okf-rs-body-hash: sha256:fc35e1284588a7e78cf2c6f84b2c981b930090f36eeaad7631072afbae135b8f
+x-okf-rs-relationships:
   imports:
+  - target: external/super-pipeline-phasetype-phase-type
+    resolved_by: tree-sitter
+    confidence: exact
   - target: external/std-collections-hashmap-hashset-vecdeque
     resolved_by: tree-sitter
     confidence: exact
@@ -22,6 +28,9 @@ relationships:
     resolved_by: tree-sitter
     confidence: exact
   - target: external/tempfile-tempdir
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: external/crate-core-schema-workflowschema-builtin
     resolved_by: tree-sitter
     confidence: exact
   member_of:
@@ -42,6 +51,8 @@ relationships:
 - [compute_states](../../../functions/src/core/artifact_graph/ArtifactGraph/compute_states.md)
 - [detect_completion](../../../functions/src/core/artifact_graph/ArtifactGraph/detect_completion.md)
 - [generates_present](../../../functions/src/core/artifact_graph/ArtifactGraph/generates_present.md)
+- [all_tasks_checked](../../../functions/src/core/artifact_graph/all_tasks_checked.md)
+- [apex_finished](../../../functions/src/core/artifact_graph/apex_finished.md)
 - [glob_matches](../../../functions/src/core/artifact_graph/glob_matches.md)
 - [TraceLinkType](../../../classes/src/core/artifact_graph/TraceLinkType.md)
 - [TraceLink](../../../classes/src/core/artifact_graph/TraceLink.md)
@@ -65,6 +76,8 @@ relationships:
 - [detect_completion_empty_trailing_slash_dir_is_incomplete](../../../functions/src/core/artifact_graph/detect_completion_empty_trailing_slash_dir_is_incomplete.md)
 - [detect_completion_nonempty_trailing_slash_dir_is_complete](../../../functions/src/core/artifact_graph/detect_completion_nonempty_trailing_slash_dir_is_complete.md)
 - [all_artifacts_in_default_graph_are_reachable](../../../functions/src/core/artifact_graph/all_artifacts_in_default_graph_are_reachable.md)
+- [implement_is_complete_only_once_every_task_is_checked](../../../functions/src/core/artifact_graph/implement_is_complete_only_once_every_task_is_checked.md)
+- [ship_waits_for_every_code_writing_phase](../../../functions/src/core/artifact_graph/ship_waits_for_every_code_writing_phase.md)
 - [glob_matches_star_patterns](../../../functions/src/core/artifact_graph/glob_matches_star_patterns.md)
 - [detect_completion_glob_requires_matching_file](../../../functions/src/core/artifact_graph/detect_completion_glob_requires_matching_file.md)
 - [detect_completion_glob_in_subdirectory](../../../functions/src/core/artifact_graph/detect_completion_glob_in_subdirectory.md)
@@ -83,12 +96,14 @@ relationships:
 
 # Imports
 
+- `super::pipeline::{PhaseType, phase_type}`
 - `std::collections::{HashMap, HashSet, VecDeque}`
 - `std::path::Path`
 - `std::sync::LazyLock`
 - `regex::Regex`
 - `super::*`
 - `tempfile::TempDir`
+- `crate::core::schema::{WorkflowSchema, builtin}`
 
 # Member of
 

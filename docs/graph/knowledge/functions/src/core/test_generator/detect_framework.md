@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: detect_framework
-resource: src/core/test_generator.rs#L127-L219
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/test_generator.rs#L127-L219
+x-okf-rs-fingerprint: sha256:7015cb98a4b68404a32a5a3c9bdeec4f9754251e43433c5bc3100fe40d2d15be
+x-okf-rs-body-hash: sha256:ca87717795c55296f1c69ad05758409b9b800437da5ee72cf4977d57e0a244a9
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/tests_cmd/run
     resolved_by: tree-sitter

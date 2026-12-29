@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: unregister_removes_per_schema_spcx_commands
-resource: src/agents/registry.rs#L1209-L1232
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L1209-L1232
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:00d667f70b606f5984a7815121d75f47097ce704e136ed24deea282aced111a4
+x-okf-rs-body-hash: sha256:5c80f2806642c9545b5ab4a8a88cb573407b52f5cf7dea20770f52489927db4e
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/config/find_agent
     resolved_by: tree-sitter

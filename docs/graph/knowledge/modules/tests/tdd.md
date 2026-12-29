@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: tdd
-resource: tests/tdd.rs#L1-L1416
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: tests/tdd.rs#L1-L1417
+x-okf-rs-fingerprint: sha256:70e77659302473ce9d5c7bfb256b5f6221bf8f0d449f5d18004d4b4675970351
+x-okf-rs-body-hash: sha256:ffcbbcce8b258a67437df00a14d4d544595fc01f4ea995f963209816fbdce4fa
+x-okf-rs-relationships:
   imports:
   - target: external/predicates-prelude
     resolved_by: tree-sitter

@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: review
-resource: src/core/review.rs#L1-L533
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review.rs#L1-L533
+x-okf-rs-fingerprint: sha256:2683450c9187f9e928304e3ba2338332a2a64d9f8509b12cb04c25f6890ba6e2
+x-okf-rs-body-hash: sha256:61c5ad9c1f9c908b6fcc50ed165745e32ad6d72e808d609120d2485fa553ba6f
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

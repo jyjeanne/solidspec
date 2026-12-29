@@ -1,15 +1,15 @@
 ---
 type: Rust Function
 title: generate_agent_file
-resource: src/cli/init.rs#L264-L277
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/cli/init.rs#L296-L309
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:62a3f839312f03289ff5513d617917cfbf3c00ed8f102a6d91d71e94b77cddd5
+x-okf-rs-body-hash: sha256:d19a15f1ee64d6564249c70abbfc5e8977248794ce9614475b91994bf673b8d9
+x-okf-rs-relationships:
   calls:
-  - target: functions/src/core/task_generator/Task/format
-    resolved_by: tree-sitter
-    confidence: exact
   - target: functions/src/templates/render
     resolved_by: tree-sitter
     confidence: exact
@@ -25,7 +25,6 @@ relationships:
 
 # Calls
 
-- [format](../../../../functions/src/core/task_generator/Task/format.md)
 - [render](../../../../functions/src/templates/render.md)
 
 # Called by

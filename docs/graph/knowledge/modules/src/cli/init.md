@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: init
-resource: src/cli/init.rs#L1-L277
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/cli/init.rs#L1-L309
+x-okf-rs-fingerprint: sha256:b1b343d3d7c24e45599fe5641a0686b2a703418d28e67ff76305996efa947c71
+x-okf-rs-body-hash: sha256:fbd1972b4ddb340adae051f12721461f9d5e84a2754a72ac003ed3daa3e188ab
+x-okf-rs-relationships:
   imports:
   - target: external/std-collections-hashmap
     resolved_by: tree-sitter
@@ -12,7 +15,7 @@ relationships:
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter
     confidence: exact
-  - target: external/anyhow-result
+  - target: external/anyhow-context-result
     resolved_by: tree-sitter
     confidence: exact
   - target: external/crate-agents-registry
@@ -57,7 +60,7 @@ relationships:
 
 - `std::collections::HashMap`
 - `std::path::{Path, PathBuf}`
-- `anyhow::Result`
+- `anyhow::{Context, Result}`
 - `crate::agents::registry`
 - `crate::config::{InitOptions, ProjectInternalConfig, RootConfig}`
 - `crate::core::git`

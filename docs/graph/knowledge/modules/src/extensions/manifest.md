@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: manifest
-resource: src/extensions/manifest.rs#L1-L377
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/extensions/manifest.rs#L1-L377
+x-okf-rs-fingerprint: sha256:d287ae0a76ee46c44817cf5204489e796676cac49891db51ee09f453fb4d19a1
+x-okf-rs-body-hash: sha256:8e7855325aa257918e4deff59375b1f35bdd86d1f6d482fc27486ca9ebb1e579
+x-okf-rs-relationships:
   imports:
   - target: external/std-sync-lazylock
     resolved_by: tree-sitter

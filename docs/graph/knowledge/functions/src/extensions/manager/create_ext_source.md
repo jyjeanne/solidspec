@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: create_ext_source
-resource: src/extensions/manager.rs#L177-L201
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/extensions/manager.rs#L177-L201
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:78a8a86c29df495fda074cfa75cab9eb3538af56ae4c4753b2dc1cdfe1ff3cf6
+x-okf-rs-body-hash: sha256:c93449a48eeb31a06b090d4271982d26b7415af9a8ed37bd8aaae9fc7984b2d2
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/extensions/manager/add_dev_installs_extension
     resolved_by: tree-sitter

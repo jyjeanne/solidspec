@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: merge_settings
-resource: src/core/vscode.rs#L13-L32
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/vscode.rs#L13-L32
+x-okf-rs-fingerprint: sha256:f9ffbe24a4df4e0c5554da1b6c626a5ad90b23955466f8bd2e4c269ca9105d69
+x-okf-rs-body-hash: sha256:6dcd2e069449cf66c878c7c596e788541983e38a3b485d1ae08217374669d8c1
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/IntentStatus/from_str
     resolved_by: tree-sitter

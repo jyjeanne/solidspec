@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: write_tasks
-resource: src/core/apex.rs#L571-L579
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L589-L597
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:e615a25b2bdeca7d4b013282405c4276d7a893db3d27d470588a7272622c83b0
+x-okf-rs-body-hash: sha256:46ee5826da62593fdfcfc3a2153d7e56496f7521cf8b6ff087740c1d7287dcef
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/apex/context_includes_fr_lines
     resolved_by: tree-sitter

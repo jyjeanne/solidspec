@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: completions
-resource: src/cli/completions.rs#L1-L63
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-06-02T19:57:24Z"
+x-okf-rs-source: src/cli/completions.rs#L1-L63
+x-okf-rs-fingerprint: sha256:447a10f1c887902b25dd7ed8779e9cde4ebbd151f6199cdd823465e315536c66
+x-okf-rs-body-hash: sha256:ea884add92df3d83a3fe536227eed9cfba1c52b75e0661284972e868d9d3b0a5
+x-okf-rs-relationships:
   imports:
   - target: external/std-io-write
     resolved_by: tree-sitter

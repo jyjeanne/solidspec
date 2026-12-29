@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: setup_script_project
-resource: src/templates/mod.rs#L289-L299
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-29T09:36:45Z"
+x-okf-rs-source: src/templates/mod.rs#L289-L299
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:9bebff9b93d4fddd817b4904012deec0514b623b23d0a0a9ffa634fccbb45f05
+x-okf-rs-body-hash: sha256:76d57986d042a3b2df8937e6671efcf762190ff1e09a96239ec3a65adc623be4
+x-okf-rs-relationships:
   calls:
   - target: functions/src/templates/bash_scripts
     resolved_by: tree-sitter

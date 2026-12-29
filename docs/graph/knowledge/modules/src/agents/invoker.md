@@ -1,12 +1,18 @@
 ---
 type: Rust Module
 title: invoker
-resource: src/agents/invoker.rs#L1-L558
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/agents/invoker.rs#L1-L680
+x-okf-rs-fingerprint: sha256:44d02795d7388d1ff6c729172f1cacf23daf70927ebb5b48980954606642d36c
+x-okf-rs-body-hash: sha256:e40b3ce9b105975a5d3fd3e9f77e6ebf7db2b53c0a5a24e28b7d70b3db8e841f
+x-okf-rs-relationships:
   imports:
-  - target: external/std-path-path
+  - target: external/std-ffi-osstring
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter
     confidence: exact
   - target: external/std-process-command
@@ -54,6 +60,8 @@ relationships:
 - [InvokeResult](../../../classes/src/agents/invoker/InvokeResult.md)
 - [resolve_agent_cli](../../../functions/src/agents/invoker/resolve_agent_cli.md)
 - [invoke_agent](../../../functions/src/agents/invoker/invoke_agent.md)
+- [agent_command](../../../functions/src/agents/invoker/agent_command.md)
+- [resolve_npm_shim](../../../functions/src/agents/invoker/resolve_npm_shim.md)
 - [run_agent_cli](../../../functions/src/agents/invoker/run_agent_cli.md)
 - [build_agent_args](../../../functions/src/agents/invoker/build_agent_args.md)
 - [wait_with_timeout](../../../functions/src/agents/invoker/wait_with_timeout.md)
@@ -72,6 +80,9 @@ relationships:
 - [invoke_no_cli_agent_returns_not_available](../../../functions/src/agents/invoker/invoke_no_cli_agent_returns_not_available.md)
 - [invoke_agent_with_prompt_unknown_agent_returns_not_available](../../../functions/src/agents/invoker/invoke_agent_with_prompt_unknown_agent_returns_not_available.md)
 - [invoke_agent_with_prompt_no_cli_agent_returns_not_available](../../../functions/src/agents/invoker/invoke_agent_with_prompt_no_cli_agent_returns_not_available.md)
+- [npm_shim_to_an_exe_resolves_to_that_exe](../../../functions/src/agents/invoker/npm_shim_to_an_exe_resolves_to_that_exe.md)
+- [npm_shim_to_a_node_script_keeps_the_node_flags](../../../functions/src/agents/invoker/npm_shim_to_a_node_script_keeps_the_node_flags.md)
+- [other_binaries_and_batch_files_are_not_treated_as_npm_shims](../../../functions/src/agents/invoker/other_binaries_and_batch_files_are_not_treated_as_npm_shims.md)
 - [supports_cli_false_for_no_binary](../../../functions/src/agents/invoker/supports_cli_false_for_no_binary.md)
 - [supports_cli_false_for_unknown](../../../functions/src/agents/invoker/supports_cli_false_for_unknown.md)
 - [prompts_include_persona_role_section](../../../functions/src/agents/invoker/prompts_include_persona_role_section.md)
@@ -81,7 +92,8 @@ relationships:
 
 # Imports
 
-- `std::path::Path`
+- `std::ffi::OsString`
+- `std::path::{Path, PathBuf}`
 - `std::process::Command`
 - `std::thread`
 - `std::time::{Duration, Instant}`

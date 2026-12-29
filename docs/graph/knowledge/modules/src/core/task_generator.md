@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: task_generator
-resource: src/core/task_generator.rs#L1-L339
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-03-16T22:56:06Z"
+x-okf-rs-source: src/core/task_generator.rs#L1-L339
+x-okf-rs-fingerprint: sha256:9576e85196af4133d09c9632c621802ac9b09414c163918110abb28cad8f0de9
+x-okf-rs-body-hash: sha256:c90010a04dd0c8f1d835507042f99965cd4abafe0b6bf3a4b4cb39f73079e1db
+x-okf-rs-relationships:
   imports:
   - target: external/super-spec-parser-parsedspec
     resolved_by: tree-sitter

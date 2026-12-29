@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: guardrails
-resource: src/agents/guardrails.rs#L1-L70
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/agents/guardrails.rs#L1-L70
+x-okf-rs-fingerprint: sha256:c6ce7234fadd984c8edbcdf5eb49eacb4d2b21a7197ccdd2213739dcd4b48b67
+x-okf-rs-body-hash: sha256:b649cff7f1d7f8e9ad288cfd991486c5f2f9431aa3f4061eebe773d3a754a94f
+x-okf-rs-relationships:
   imports:
   - target: external/super
     resolved_by: tree-sitter

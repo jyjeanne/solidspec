@@ -1,11 +1,20 @@
 ---
 type: Rust Function
 title: spec_driven_graph
-resource: src/core/artifact_graph.rs#L558-L618
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L600-L660
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:39fe4bcc2235e4a223e94cf014cf6982b6f6ead44fa471f03aad47f3304195c4
+x-okf-rs-body-hash: sha256:a6a5a0a46e6f21bbb1ac3971e2de04717def485f1c576ae13eb7ba4a47d6cc21
+x-okf-rs-relationships:
+  calls:
+  - target: functions/src/core/artifact_graph/ArtifactGraph/new
+    resolved_by: tree-sitter-receiver
+    confidence: semantic
   called_by:
   - target: functions/src/core/artifact_graph/default_graph_has_eight_artifacts
     resolved_by: tree-sitter
@@ -45,6 +54,10 @@ relationships:
 # Signature
 
 `fn spec_driven_graph() -> ArtifactGraph`
+
+# Calls
+
+- [new](../../../../functions/src/core/artifact_graph/ArtifactGraph/new.md)
 
 # Called by
 

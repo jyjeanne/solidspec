@@ -1,11 +1,17 @@
 ---
 type: Rust Module
 title: change
-resource: src/core/change.rs#L1-L634
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/change.rs#L1-L711
+x-okf-rs-fingerprint: sha256:1c94efc000ce5e897d8afda00dc4b14186debf1ac081b9e2b27001d405df4fd3
+x-okf-rs-body-hash: sha256:77ef1687fae1a92210fc190bc5dcaf39273ce08fbb988f1158be23525df2368a
+x-okf-rs-relationships:
   imports:
+  - target: external/std-collections-hashset
+    resolved_by: tree-sitter
+    confidence: exact
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter
     confidence: exact
@@ -58,6 +64,8 @@ relationships:
 - [parse_modified_requirements](../../../functions/src/core/change/parse_modified_requirements.md)
 - [parse_modified_with_multibyte_text_and_uppercase_was](../../../functions/src/core/change/parse_modified_with_multibyte_text_and_uppercase_was.md)
 - [parse_removed_requirements](../../../functions/src/core/change/parse_removed_requirements.md)
+- [removed_ids_exclude_the_ones_only_mentioned](../../../functions/src/core/change/removed_ids_exclude_the_ones_only_mentioned.md)
+- [merge_deltas_rejects_requirements_the_spec_does_not_define](../../../functions/src/core/change/merge_deltas_rejects_requirements_the_spec_does_not_define.md)
 - [merge_deltas_adds_new_requirements](../../../functions/src/core/change/merge_deltas_adds_new_requirements.md)
 - [merge_deltas_removes_requirements](../../../functions/src/core/change/merge_deltas_removes_requirements.md)
 - [merge_deltas_modifies_existing](../../../functions/src/core/change/merge_deltas_modifies_existing.md)
@@ -70,6 +78,7 @@ relationships:
 
 # Imports
 
+- `std::collections::HashSet`
 - `std::path::{Path, PathBuf}`
 - `std::sync::LazyLock`
 - `anyhow::{Context, Result, bail}`

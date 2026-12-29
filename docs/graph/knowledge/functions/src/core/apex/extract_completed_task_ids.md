@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: extract_completed_task_ids
-resource: src/core/apex.rs#L383-L394
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L386-L397
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:297cfbc45e0df04d59d6532b7b7520df9721f817c696202906c4dec4d9310b45
+x-okf-rs-body-hash: sha256:44a31627e9edf504c10569f8b4fccf99725080082433221d3930d7e71412d471
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/find_task_id_after_completion_marker
     resolved_by: tree-sitter

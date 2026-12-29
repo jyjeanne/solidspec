@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: all_schema_spcx_commands
-resource: src/agents/registry.rs#L205-L249
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L205-L249
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:9900d9201186cc26d18b0bf9ccc18dabbee195427986bf371ae4e2dd5c964521
+x-okf-rs-body-hash: sha256:7d485be5afe2b8480620088acab77ab99a1ca849f9a022b0672f077a60e1603d
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/schema/names
     resolved_by: tree-sitter

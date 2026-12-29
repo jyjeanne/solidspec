@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: invoke_agent_with_prompt
-resource: src/agents/invoker.rs#L375-L392
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/agents/invoker.rs#L450-L467
+x-okf-rs-fingerprint: sha256:1b1386f65eb0ffbbd71fd9bba18ece39cf5f87e95067a48fe79ec031c40e9911
+x-okf-rs-body-hash: sha256:b0892c40497f87b2cc3fb24b1b8b8ea98861621203c8f7d40a5f7e4d615aa24f
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/invoker/resolve_agent_cli
     resolved_by: tree-sitter

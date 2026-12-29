@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run
-resource: src/cli/review.rs#L6-L50
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/cli/review.rs#L6-L50
+x-okf-rs-fingerprint: sha256:27cd94243c8dd0ce893b7dcfd34d4b8d071c4d5a32e78276ef45a865b6b974d8
+x-okf-rs-body-hash: sha256:5aad877492b50bc4d9528a0ce353ee9bdbcddfff27822dd8b8eb0435c99b3199
+x-okf-rs-relationships:
   calls:
   - target: functions/src/config/find_project_root
     resolved_by: tree-sitter

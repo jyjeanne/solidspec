@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: resolver
-resource: src/templates/resolver.rs#L1-L314
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/templates/resolver.rs#L1-L314
+x-okf-rs-fingerprint: sha256:df8af68b5230c7e020aad70969b902f111acc5aa273dff22a9d172f9e9cb2f43
+x-okf-rs-body-hash: sha256:6db9fb88ccfd7d64e8e4e158abfeaad6d3a4553990df79163c50a53c4b3964cc
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter

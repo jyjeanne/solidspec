@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: text
-resource: src/core/text.rs#L1-L50
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-05T09:50:40Z"
+x-okf-rs-source: src/core/text.rs#L1-L50
+x-okf-rs-fingerprint: sha256:4d56db2f30a34988a92f62c26dc5dd94bedeba95de5fff19c3fe93c657fca65b
+x-okf-rs-body-hash: sha256:d01eb8cb38c5a662d206d1bee872af24334e7a6b0baaf404e7883943b810ab38
+x-okf-rs-relationships:
   imports:
   - target: external/super
     resolved_by: tree-sitter

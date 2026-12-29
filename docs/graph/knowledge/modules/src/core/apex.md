@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: apex
-resource: src/core/apex.rs#L1-L880
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L1-L898
+x-okf-rs-fingerprint: sha256:e9f6a60e52135c2092240f8e8cc2eba279933e8b67eb8722331068970fa32e67
+x-okf-rs-body-hash: sha256:6d1ec653618826d58279517146ef78cc8e05aa69764047757e5376d2c8b7751d
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path-pathbuf
     resolved_by: tree-sitter
@@ -41,6 +44,7 @@ relationships:
 - [find_task_id_after_completion_marker](../../../functions/src/core/apex/find_task_id_after_completion_marker.md)
 - [task_id_from_pending](../../../functions/src/core/apex/task_id_from_pending.md)
 - [find_latest_execute_log](../../../functions/src/core/apex/find_latest_execute_log.md)
+- [context_includes_the_requirements_of_the_spec_template](../../../functions/src/core/apex/context_includes_the_requirements_of_the_spec_template.md)
 - [extract_skill_creates_all_directories](../../../functions/src/core/apex/extract_skill_creates_all_directories.md)
 - [extract_skill_writes_all_step_files](../../../functions/src/core/apex/extract_skill_writes_all_step_files.md)
 - [extract_skill_writes_all_template_files](../../../functions/src/core/apex/extract_skill_writes_all_template_files.md)

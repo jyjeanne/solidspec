@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: write_commands_for_agent
-resource: src/agents/registry.rs#L280-L328
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L280-L328
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:36cec6d4f2edce86e95b2b04b7ecec9c0c0d5f2e2bf055d84dfa408548bd6dd4
+x-okf-rs-body-hash: sha256:f096210ebd37ec6935e07d24485e253b1df48507c6cf4e90ffc18b613d21a642
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/formats/translate_placeholder
     resolved_by: tree-sitter

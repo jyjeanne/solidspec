@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: test_generator
-resource: src/core/test_generator.rs#L1-L859
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/test_generator.rs#L1-L1035
+x-okf-rs-fingerprint: sha256:d26642f87adcc872d1470f0659d9bb14e13172d0286d2fe21431964790ad566b
+x-okf-rs-body-hash: sha256:971203d406ccce5ec6dbbdce22bdbcca544418790742751fd14daa26e0b59ec3
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter
@@ -44,6 +47,11 @@ relationships:
 - [detect_framework](../../../functions/src/core/test_generator/detect_framework.md)
 - [framework_from_name](../../../functions/src/core/test_generator/framework_from_name.md)
 - [slugify](../../../functions/src/core/test_generator/slugify.md)
+- [is_test_file](../../../functions/src/core/test_generator/is_test_file.md)
+- [is_generated_name](../../../functions/src/core/test_generator/is_generated_name.md)
+- [scenario_names](../../../functions/src/core/test_generator/scenario_names.md)
+- [js_string](../../../functions/src/core/test_generator/js_string.md)
+- [py_docstring](../../../functions/src/core/test_generator/py_docstring.md)
 - [render_test_file](../../../functions/src/core/test_generator/render_test_file.md)
 - [render_jest](../../../functions/src/core/test_generator/render_jest.md)
 - [render_pytest](../../../functions/src/core/test_generator/render_pytest.md)
@@ -52,6 +60,12 @@ relationships:
 - [render_generic](../../../functions/src/core/test_generator/render_generic.md)
 - [test_file_name](../../../functions/src/core/test_generator/test_file_name.md)
 - [sample_spec](../../../functions/src/core/test_generator/sample_spec.md)
+- [awkward_scenarios](../../../functions/src/core/test_generator/awkward_scenarios.md)
+- [render_awkward](../../../functions/src/core/test_generator/render_awkward.md)
+- [scenario_names_are_unique_and_never_empty](../../../functions/src/core/test_generator/scenario_names_are_unique_and_never_empty.md)
+- [generated_rust_compiles_with_awkward_scenarios](../../../functions/src/core/test_generator/generated_rust_compiles_with_awkward_scenarios.md)
+- [generated_javascript_python_and_go_escape_awkward_scenarios](../../../functions/src/core/test_generator/generated_javascript_python_and_go_escape_awkward_scenarios.md)
+- [every_scaffold_is_counted_and_starts_as_not_implemented](../../../functions/src/core/test_generator/every_scaffold_is_counted_and_starts_as_not_implemented.md)
 - [extract_scenarios_from_spec](../../../functions/src/core/test_generator/extract_scenarios_from_spec.md)
 - [scenario_splits_given_when_then](../../../functions/src/core/test_generator/scenario_splits_given_when_then.md)
 - [scenario_with_missing_when_skipped](../../../functions/src/core/test_generator/scenario_with_missing_when_skipped.md)

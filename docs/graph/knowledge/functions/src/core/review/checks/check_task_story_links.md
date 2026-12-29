@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: check_task_story_links
-resource: src/core/review/checks.rs#L291-L323
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review/checks.rs#L291-L323
+x-okf-rs-fingerprint: sha256:c41045b8be7a7314f5de55fab5a0a27f3425fc2de988b43d7ab94d395afcd9b6
+x-okf-rs-body-hash: sha256:73adbc01c7b2ef7b9ab53fb2792dbc15dc7d9a555f20bbe936c2da6107bb5e8e
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/review/preflight_review
     resolved_by: tree-sitter

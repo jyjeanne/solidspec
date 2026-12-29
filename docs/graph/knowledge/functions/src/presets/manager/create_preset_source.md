@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: create_preset_source
-resource: src/presets/manager.rs#L134-L149
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/presets/manager.rs#L134-L149
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:b367a85c5d62063819ef03ae2ab4d5f4f92726398f50f29b493bc4edc3662d3b
+x-okf-rs-body-hash: sha256:00c6de1e3b88a94a2e6a0c8df84a18283d38741fcc5f028a73f3878d96567916
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/presets/manager/add_preset_copies_files_and_registers
     resolved_by: tree-sitter

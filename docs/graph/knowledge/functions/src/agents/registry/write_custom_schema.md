@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: write_custom_schema
-resource: src/agents/registry.rs#L713-L721
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L713-L721
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:ecdfab203f6bfa982f9e0cbc7890040d7cad9577c275dd0278d4c5588139302d
+x-okf-rs-body-hash: sha256:ff52a6d23a8718caa1ce3f47c63daeec9f7f4be592e36c21f87743122ac639f4
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/agents/registry/default_schema_named_outside_the_7_builtins_still_gets_spcx_commands
     resolved_by: tree-sitter

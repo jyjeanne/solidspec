@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: make_execute_log
-resource: src/core/apex.rs#L748-L750
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L766-L768
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:a41235b9e449ba8046d988ab3082aa0f5d51234c58d416294019a98b73c708d0
+x-okf-rs-body-hash: sha256:ba98b571c1c13a60a9b66f4d3fc0cde79a4064072e71ac55869b67d028e26dad
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/apex/sync_marks_uppercase_checkbox_pattern
     resolved_by: tree-sitter

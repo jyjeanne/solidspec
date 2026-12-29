@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: okf_extension
-resource: tests/okf_extension.rs#L1-L122
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: tests/okf_extension.rs#L1-L125
+x-okf-rs-fingerprint: sha256:de05e8d5f3e9239d1b4f6af3f694abf0cd77ba8ee2e7d0f7ebf3dcc004536ddd
+x-okf-rs-body-hash: sha256:68ca68d8145fe0938f98aa161d5b34b750ba8ac0c841db348d4556dfca8c4051
+x-okf-rs-relationships:
   imports:
   - target: external/assert-cmd-command
     resolved_by: tree-sitter

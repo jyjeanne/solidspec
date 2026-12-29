@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: push_spcx_commands
-resource: src/agents/registry.rs#L255-L271
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L255-L271
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:08b214a83374237de9d1670354f75387e38d1321172d62b71aa9c22009d9c3a0
+x-okf-rs-body-hash: sha256:f4224db552c2fc4e683e8affeea4e50988f070ed7762e79f929d45d571978237
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/spcx/generate_bodies
     resolved_by: tree-sitter

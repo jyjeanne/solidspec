@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: write_test
-resource: src/core/analyzer.rs#L789-L793
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/analyzer.rs#L783-L787
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:de76bce9a994f04d343a568b1a346d53df2f0dd1b5df6c7d1a1cbb3493631a09
+x-okf-rs-body-hash: sha256:3202e9e9e9b8b3f5bc2874bb1c1321c81c68f4cbf458df3ad2341b0d35e109bd
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/analyzer/drift_zero_at_baseline_all_not_implemented
     resolved_by: tree-sitter

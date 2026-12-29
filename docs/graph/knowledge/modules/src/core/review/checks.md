@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: checks
-resource: src/core/review/checks.rs#L1-L799
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review/checks.rs#L1-L799
+x-okf-rs-fingerprint: sha256:98032fb0d8acf56d51627b344095de2ecb9ac1ac3abd5f8c650d8433f155a3bf
+x-okf-rs-body-hash: sha256:890b9d9ff5085e1e30fe2c287a7b8979a25507cf294b93543207f2a55d15f89d
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

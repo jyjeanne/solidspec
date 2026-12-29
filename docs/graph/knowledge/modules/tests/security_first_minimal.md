@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: security_first_minimal
-resource: tests/security_first_minimal.rs#L1-L442
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:43:39Z"
+x-okf-rs-source: tests/security_first_minimal.rs#L1-L442
+x-okf-rs-fingerprint: sha256:fe633dbb47594f5490441896fc7971e0129869a18b9f77b21a28543e332000e3
+x-okf-rs-body-hash: sha256:e618f59c08e45a92729dfa9509a9379e19c293e039c02b622092695db51a1d01
+x-okf-rs-relationships:
   imports:
   - target: external/predicates-prelude
     resolved_by: tree-sitter

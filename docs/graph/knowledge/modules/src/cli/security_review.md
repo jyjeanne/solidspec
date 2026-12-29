@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: security_review
-resource: src/cli/security_review.rs#L1-L115
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T18:49:51Z"
+x-okf-rs-source: src/cli/security_review.rs#L1-L134
+x-okf-rs-fingerprint: sha256:192f7cb555660a0ea4209678bbfb7f36dc2456e607639fe2ea9943454cf3d42e
+x-okf-rs-body-hash: sha256:6584b54529511b5ca1f821b581f32c49d7297c964eb3a5095a6845caddb577cd
+x-okf-rs-relationships:
   imports:
   - target: external/anyhow-context-result
     resolved_by: tree-sitter
@@ -16,6 +19,9 @@ relationships:
     resolved_by: tree-sitter
     confidence: exact
   - target: external/super
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: external/std-sync-mutex
     resolved_by: tree-sitter
     confidence: exact
   - target: external/tempfile-tempdir
@@ -42,6 +48,7 @@ relationships:
 - `crate::config`
 - `crate::core::{feature, security_review}`
 - `super::*`
+- `std::sync::Mutex`
 - `tempfile::TempDir`
 
 # Member of

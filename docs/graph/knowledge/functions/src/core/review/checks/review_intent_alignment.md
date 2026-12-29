@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: review_intent_alignment
-resource: src/core/review/checks.rs#L431-L531
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:20:59Z"
+x-okf-rs-source: src/core/review/checks.rs#L431-L531
+x-okf-rs-fingerprint: sha256:f249fd559d93b91cbbd89284bd989f103fcf35afb05e38c8775a75a9a36f22fa
+x-okf-rs-body-hash: sha256:4fde79e88fc3f1fd8e622e05a8f209c2aa7b6ace2ffd4aa3bd301261a73efd90
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/parse_intent
     resolved_by: tree-sitter

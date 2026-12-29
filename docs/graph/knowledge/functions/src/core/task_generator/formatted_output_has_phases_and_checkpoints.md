@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: formatted_output_has_phases_and_checkpoints
-resource: src/core/task_generator.rs#L330-L338
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-03-16T22:56:06Z"
+x-okf-rs-source: src/core/task_generator.rs#L330-L338
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:14690050bdbec16981c04c79f16d89e321109961fd2a61028d64e97e5d174d9c
+x-okf-rs-body-hash: sha256:cfb0eb902996ea80272f0b7b84f671835014066d19693dea8c7f405caa345d6b
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/task_generator/generate_tasks
     resolved_by: tree-sitter

@@ -38,7 +38,8 @@ mkdir -p "$OUT"
   echo '## Topology (`solidspec okf generate`)'
   echo
   echo '```'
-  echo "$generate_output"
+  # Keep this machine's paths out of the committed report.
+  echo "$generate_output" | sed 's#into .*docs/graph/knowledge#into docs/graph/knowledge#'
   echo '```'
 } > "$OUT/GRAPH_REPORT.md"
 

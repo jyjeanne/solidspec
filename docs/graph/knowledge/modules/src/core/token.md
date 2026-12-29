@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: token
-resource: src/core/token.rs#L1-L67
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/token.rs#L1-L67
+x-okf-rs-fingerprint: sha256:b4cbb002a7e3a3d89a2ba34bd4720543f63292ccdede75c5f3f9a5dd273a6276
+x-okf-rs-body-hash: sha256:2565574948803800d26745206ec73f77389d54d4a26e2887f4648badc2b0c101
+x-okf-rs-relationships:
   imports:
   - target: external/super
     resolved_by: tree-sitter

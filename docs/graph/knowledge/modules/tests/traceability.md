@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: traceability
-resource: tests/traceability.rs#L1-L373
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:08:58Z"
+x-okf-rs-source: tests/traceability.rs#L1-L373
+x-okf-rs-fingerprint: sha256:5db639616809dab479a714749e2b9da4e9937beabebced901cd580914c871c85
+x-okf-rs-body-hash: sha256:782a7c47b7d594be79f458a5f10bdae7746b3925c94643382e6ac61bda6552f4
+x-okf-rs-relationships:
   imports:
   - target: external/assert-cmd-command
     resolved_by: tree-sitter

@@ -1,9 +1,12 @@
 ---
 type: Rust Function
 title: validate
-resource: src/core/okf.rs#L85-L88
 generated:
-  by: okf-rs/0.7.0
+  by: okf-rs/0.9.0
+  at: "2026-12-29T18:52:45Z"
+x-okf-rs-source: src/core/okf.rs#L130-L133
+x-okf-rs-fingerprint: sha256:dfcd3f02ee10ac3977ae74ea5859f433f517f285d720dcc4f35347b3eb8fd801
+x-okf-rs-body-hash: sha256:a5b28460ec085308b8f378ab3f5b0d8ae7359a83d9b38efec22c154ff80e34a7
 ---
 
 # Signature

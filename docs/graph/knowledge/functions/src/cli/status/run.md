@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run
-resource: src/cli/status.rs#L8-L107
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:57:35Z"
+x-okf-rs-source: src/cli/status.rs#L8-L106
+x-okf-rs-fingerprint: sha256:9570caaf9d5e48f7ef3c06cf463829b7eca1cdccb5417a470b68642979f4ebb9
+x-okf-rs-body-hash: sha256:4bd0c4f67867255a74f401badcf05aa12ccee3bc3545eb20e3ee241578b5b5d8
+x-okf-rs-relationships:
   calls:
   - target: functions/src/config/find_project_root
     resolved_by: tree-sitter
@@ -30,6 +33,15 @@ relationships:
   - target: functions/src/core/analyzer/compute_drift
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/cli/ux/Step/display
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/pipeline/next_step_hint
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/artifact_graph/ArtifactGraph/first_ready
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -46,3 +58,6 @@ relationships:
 - [topological_order](../../../../functions/src/core/artifact_graph/ArtifactGraph/topological_order.md)
 - [is_intent_schema](../../../../functions/src/core/schema/is_intent_schema.md)
 - [compute_drift](../../../../functions/src/core/analyzer/compute_drift.md)
+- [display](../../../../functions/src/cli/ux/Step/display.md)
+- [next_step_hint](../../../../functions/src/core/pipeline/next_step_hint.md)
+- [first_ready](../../../../functions/src/core/artifact_graph/ArtifactGraph/first_ready.md)

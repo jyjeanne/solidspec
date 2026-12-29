@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: format_tree_contains_fr_ids
-resource: src/core/artifact_graph.rs#L1018-L1027
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L1140-L1149
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:dd6b991e9f0990eb4a793738bfda6a8fb36a41db396f360b0f765c7f345bf2c5
+x-okf-rs-body-hash: sha256:51139aa225259e82d4daf169e6fd24989d9accdf49f75552184b916be1874e94
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/artifact_graph/build_trace_graph
     resolved_by: tree-sitter

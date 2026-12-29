@@ -1,14 +1,13 @@
 ---
 type: Rust Function
 title: aggregate_results
-resource: src/core/fan_out.rs#L600-L696
 generated:
-  by: okf-rs/0.7.0
-relationships:
-  calls:
-  - target: functions/src/templates/all
-    resolved_by: tree-sitter
-    confidence: exact
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/fan_out.rs#L611-L707
+x-okf-rs-fingerprint: sha256:2e58d4d835078d7c79853b305e7fafb8290838bf12a992129e4f4bc7c2b6028b
+x-okf-rs-body-hash: sha256:f0f490a324f4da85f3e60721fead728774137b914abae0039558d1a393a13d07
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/ship/run
     resolved_by: tree-sitter
@@ -45,10 +44,6 @@ relationships:
 # Signature
 
 `pub fn aggregate_results( results: Vec<LaneResult>, feature_id: &str, block_on_critical: bool, ignore_timeout: bool, ) -> ShipReport`
-
-# Calls
-
-- [all](../../../../functions/src/templates/all.md)
 
 # Called by
 

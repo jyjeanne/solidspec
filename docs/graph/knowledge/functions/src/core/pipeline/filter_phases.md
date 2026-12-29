@@ -1,88 +1,27 @@
 ---
 type: Rust Function
 title: filter_phases
-resource: src/core/pipeline.rs#L274-L306
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/pipeline.rs#L315-L352
+x-okf-rs-fingerprint: sha256:810c70ad709bc4edd1d3f7335e1b928a712ab64da732cf678f1d2712478af743
+x-okf-rs-body-hash: sha256:40188da0aeeb97c0ac038404f3c90bbd25c83728004f45d54278fa08bf7e0def
+x-okf-rs-relationships:
   calls:
-  - target: functions/src/core/pipeline/phases_for_schema
+  - target: functions/src/core/pipeline/phases_for_graph
     resolved_by: tree-sitter
     confidence: exact
-  called_by:
-  - target: functions/src/cli/pipeline/run
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_all_phases
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_idsd_phases_includes_intent_and_evidence
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_minimal_phases_excludes_tests_and_review
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_security_first_phases_includes_security_review
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_from_plan_to_tasks
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_only_one_phase
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_from_after_to_errors
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_invalid_phase_errors
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_apex_driven_has_apex_not_implement
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_apex_driven_apex_at_correct_position
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_intent_apex_has_all_idsd_phases_with_apex
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_intent_apex_apex_before_evidence
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_apex_driven_from_tasks_to_analyze
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_apex_driven_only_apex
-    resolved_by: tree-sitter
-    confidence: exact
-  - target: functions/src/core/pipeline/filter_existing_schemas_unchanged_by_apex_addition
+  - target: functions/src/core/pipeline/graph_for
     resolved_by: tree-sitter
     confidence: exact
 ---
 
 # Signature
 
-`pub fn filter_phases( schema: &str, from: Option<&str>, to: Option<&str>, ) -> Result<Vec<&'static str>>`
+`pub fn filter_phases( all: &[&'static str], from: Option<&str>, to: Option<&str>, ) -> Result<Vec<&'static str>>`
 
 # Calls
 
-- [phases_for_schema](../../../../functions/src/core/pipeline/phases_for_schema.md)
-
-# Called by
-
-- [run](../../../../functions/src/cli/pipeline/run.md)
-- [filter_all_phases](../../../../functions/src/core/pipeline/filter_all_phases.md)
-- [filter_idsd_phases_includes_intent_and_evidence](../../../../functions/src/core/pipeline/filter_idsd_phases_includes_intent_and_evidence.md)
-- [filter_minimal_phases_excludes_tests_and_review](../../../../functions/src/core/pipeline/filter_minimal_phases_excludes_tests_and_review.md)
-- [filter_security_first_phases_includes_security_review](../../../../functions/src/core/pipeline/filter_security_first_phases_includes_security_review.md)
-- [filter_from_plan_to_tasks](../../../../functions/src/core/pipeline/filter_from_plan_to_tasks.md)
-- [filter_only_one_phase](../../../../functions/src/core/pipeline/filter_only_one_phase.md)
-- [filter_from_after_to_errors](../../../../functions/src/core/pipeline/filter_from_after_to_errors.md)
-- [filter_invalid_phase_errors](../../../../functions/src/core/pipeline/filter_invalid_phase_errors.md)
-- [filter_apex_driven_has_apex_not_implement](../../../../functions/src/core/pipeline/filter_apex_driven_has_apex_not_implement.md)
-- [filter_apex_driven_apex_at_correct_position](../../../../functions/src/core/pipeline/filter_apex_driven_apex_at_correct_position.md)
-- [filter_intent_apex_has_all_idsd_phases_with_apex](../../../../functions/src/core/pipeline/filter_intent_apex_has_all_idsd_phases_with_apex.md)
-- [filter_intent_apex_apex_before_evidence](../../../../functions/src/core/pipeline/filter_intent_apex_apex_before_evidence.md)
-- [filter_apex_driven_from_tasks_to_analyze](../../../../functions/src/core/pipeline/filter_apex_driven_from_tasks_to_analyze.md)
-- [filter_apex_driven_only_apex](../../../../functions/src/core/pipeline/filter_apex_driven_only_apex.md)
-- [filter_existing_schemas_unchanged_by_apex_addition](../../../../functions/src/core/pipeline/filter_existing_schemas_unchanged_by_apex_addition.md)
+- [phases_for_graph](../../../../functions/src/core/pipeline/phases_for_graph.md)
+- [graph_for](../../../../functions/src/core/pipeline/graph_for.md)

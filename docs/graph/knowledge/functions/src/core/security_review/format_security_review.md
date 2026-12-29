@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: format_security_review
-resource: src/core/security_review.rs#L216-L284
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/core/security_review.rs#L216-L284
+x-okf-rs-fingerprint: sha256:c732b0b8d58d60529957caaaa1ee970d5a5578d61a3633d7110e2fbe43465f96
+x-okf-rs-body-hash: sha256:a4a0bab57a9695c1da0ce584d19fbe64c2936731e77466ce5f099c1cdc562281
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/security_review/run
     resolved_by: tree-sitter

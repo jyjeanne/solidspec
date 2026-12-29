@@ -1,14 +1,14 @@
 ---
 type: Rust Function
 title: analyze_feature
-resource: src/core/analyzer.rs#L73-L284
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/analyzer.rs#L73-L284
+x-okf-rs-fingerprint: sha256:43fc0a784ccd2f3d90ac2240693ca67007b5d6d86f739113b4296322e1bd3c35
+x-okf-rs-body-hash: sha256:4ff790518a078c66d01262a85ef6f6ffb9d8edbc31be38bfe23d06f0a4fca1fd
+x-okf-rs-relationships:
   calls:
-  - target: functions/src/cli/ux/Step/display
-    resolved_by: tree-sitter
-    confidence: exact
   - target: functions/src/core/spec_parser/parse_spec
     resolved_by: tree-sitter
     confidence: exact
@@ -76,6 +76,9 @@ relationships:
   - target: functions/src/core/analyzer/format_report_includes_structural_section_with_a_bundle
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/analyzer/missing_spec_returns_error
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -84,7 +87,6 @@ relationships:
 
 # Calls
 
-- [display](../../../../functions/src/cli/ux/Step/display.md)
 - [parse_spec](../../../../functions/src/core/spec_parser/parse_spec.md)
 - [load_constitution](../../../../functions/src/core/constitution/load_constitution.md)
 - [check_plan_compliance](../../../../functions/src/core/constitution/check_plan_compliance.md)
@@ -110,3 +112,4 @@ relationships:
 - [structural_cross_check_ignores_files_that_do_not_exist_yet](../../../../functions/src/core/analyzer/structural_cross_check_ignores_files_that_do_not_exist_yet.md)
 - [format_report_omits_structural_section_without_a_bundle](../../../../functions/src/core/analyzer/format_report_omits_structural_section_without_a_bundle.md)
 - [format_report_includes_structural_section_with_a_bundle](../../../../functions/src/core/analyzer/format_report_includes_structural_section_with_a_bundle.md)
+- [missing_spec_returns_error](../../../../functions/src/core/analyzer/missing_spec_returns_error.md)

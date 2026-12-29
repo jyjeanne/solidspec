@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: templates
-resource: src/templates/mod.rs#L1-L503
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-29T09:36:45Z"
+x-okf-rs-source: src/templates/mod.rs#L1-L503
+x-okf-rs-fingerprint: sha256:eed13063996a1ed686736c8edb62ce472cb9363422cbeeed48549aaa0a79d4f7
+x-okf-rs-body-hash: sha256:746119f86c821ec17bd5a8af497f72e383a32c24dbfeab4388b42586ba6c40e6
+x-okf-rs-relationships:
   imports:
   - target: external/std-collections-hashmap
     resolved_by: tree-sitter

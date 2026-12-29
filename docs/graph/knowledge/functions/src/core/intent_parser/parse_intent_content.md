@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: parse_intent_content
-resource: src/core/intent_parser.rs#L100-L114
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/intent_parser.rs#L100-L114
+x-okf-rs-fingerprint: sha256:ee4a0a70af67c8ea627b2a732258d52add49d93b1aedefd1f320d69cba4f613b
+x-okf-rs-body-hash: sha256:73ab2069c06d2576c29e428a697ff77f4ad5a7e12fe583aa0a456da7c55f7bb7
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/extract_title
     resolved_by: tree-sitter

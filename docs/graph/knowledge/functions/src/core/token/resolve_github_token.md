@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: resolve_github_token
-resource: src/core/token.rs#L8-L34
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/token.rs#L8-L34
+x-okf-rs-fingerprint: sha256:9ff3cd315cd73cd7c98ac0175c2b755726315dbfad91daf48b46db16f584b935
+x-okf-rs-body-hash: sha256:5428e3ea952f9a336fb972b0b5ddd9411609b009fe491947f791e7926eea01f4
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/token/cli_flag_wins
     resolved_by: tree-sitter

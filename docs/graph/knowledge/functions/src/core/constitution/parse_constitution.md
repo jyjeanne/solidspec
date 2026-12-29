@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: parse_constitution
-resource: src/core/constitution.rs#L50-L91
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/constitution.rs#L50-L91
+x-okf-rs-fingerprint: sha256:a5941efc06949ddf7a55c607fd10f7d9136546743b0f58707e3d0a0623e58433
+x-okf-rs-body-hash: sha256:1e519b58a7de3515a6e0d141d36b27dbf26f22db499040c7562327f74a9a4402
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/constitution/load_constitution
     resolved_by: tree-sitter

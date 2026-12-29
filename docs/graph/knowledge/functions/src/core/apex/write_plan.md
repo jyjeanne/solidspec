@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: write_plan
-resource: src/core/apex.rs#L563-L569
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L581-L587
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:223b8c0ccc8b61cdc168f6ca83f386121777afb51f0a6440ec65bb1fbfa3f436
+x-okf-rs-body-hash: sha256:5b16eb4688f0bd82a28decae8ae7a96eae98ee3129fcb9ce010acb90f79e2b00
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/apex/context_includes_fr_lines
     resolved_by: tree-sitter

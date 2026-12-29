@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: agent_for_phase
-resource: src/config/mod.rs#L152-L165
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/config/mod.rs#L152-L165
+x-okf-rs-fingerprint: sha256:22e702db5b280b31b68a680135db3711757c596e0f1812c2ea0e1f0f25815629
+x-okf-rs-body-hash: sha256:f9c38ad79ba76d79ee1a6e20f7368f061a5e3f1f999e143aec240e8aa79f07cf
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/pipeline/run
     resolved_by: tree-sitter

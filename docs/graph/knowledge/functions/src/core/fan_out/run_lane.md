@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run_lane
-resource: src/core/fan_out.rs#L519-L531
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/core/fan_out.rs#L530-L542
+x-okf-rs-fingerprint: sha256:2140d025ec85a448c2c0701be9340a75a03ded03c61133f9e9d7fb82a4b90491
+x-okf-rs-body-hash: sha256:09a352c3ac18ea5a5b1bfcda1dd5bbada2d2888829b9b193e430db7c716ebd0a
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/fan_out/run_lane_no_agent
     resolved_by: tree-sitter

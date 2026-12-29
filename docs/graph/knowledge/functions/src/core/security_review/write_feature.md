@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: write_feature
-resource: src/core/security_review.rs#L291-L294
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/core/security_review.rs#L291-L294
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:7ecfd246067fda3cb172a09f2459e50816d49aff6d9a6d8c38817020e2e28237
+x-okf-rs-body-hash: sha256:9afc801f92520114c6c08ff596a5ec2814447eb2b7a8344a90b185bf970bdbb0
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/core/security_review/clean_plan_with_no_sensitive_topics_has_no_findings
     resolved_by: tree-sitter

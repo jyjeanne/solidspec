@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: build_solidspec_context
-resource: src/core/apex.rs#L158-L249
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L158-L249
+x-okf-rs-fingerprint: sha256:f395bea3a78f248e1b44e12d93ec0a2ac5d78a27b92f933c1f9f4c0c14d416ee
+x-okf-rs-body-hash: sha256:8bffba8c1441ce3e8ee19d49ab35ec9408fac832fba808e2fb7bd992c40f548e
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/is_pending_task
     resolved_by: tree-sitter
@@ -15,8 +18,14 @@ relationships:
   - target: functions/src/core/text/truncate_at_boundary
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/cli/ux/Step/display
+    resolved_by: tree-sitter
+    confidence: exact
   called_by:
   - target: functions/src/cli/apex/run
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/apex/context_includes_the_requirements_of_the_spec_template
     resolved_by: tree-sitter
     confidence: exact
   - target: functions/src/core/apex/context_includes_fr_lines
@@ -63,10 +72,12 @@ relationships:
 - [is_pending_task](../../../../functions/src/core/apex/is_pending_task.md)
 - [is_completed_task](../../../../functions/src/core/apex/is_completed_task.md)
 - [truncate_at_boundary](../../../../functions/src/core/text/truncate_at_boundary.md)
+- [display](../../../../functions/src/cli/ux/Step/display.md)
 
 # Called by
 
 - [run](../../../../functions/src/cli/apex/run.md)
+- [context_includes_the_requirements_of_the_spec_template](../../../../functions/src/core/apex/context_includes_the_requirements_of_the_spec_template.md)
 - [context_includes_fr_lines](../../../../functions/src/core/apex/context_includes_fr_lines.md)
 - [context_includes_user_scenarios](../../../../functions/src/core/apex/context_includes_user_scenarios.md)
 - [context_includes_pending_tasks_only](../../../../functions/src/core/apex/context_includes_pending_tasks_only.md)

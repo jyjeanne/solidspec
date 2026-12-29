@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: tasks_for_req
-resource: src/core/artifact_graph.rs#L288-L294
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L331-L337
+x-okf-rs-fingerprint: sha256:7abe85b07c7576bdb727c42f4c818b7cb6d8caa72bbfbcb1bf622da1de88a70d
+x-okf-rs-body-hash: sha256:3a2718d987a341d73ecef43ebdecef0d7f1d26a1a3944e4724d916addfe6acb1
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/intent_parser/IntentStatus/as_str
     resolved_by: tree-sitter

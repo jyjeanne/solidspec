@@ -1,10 +1,13 @@
 ---
 type: Rust Method
 title: compute_states
-resource: src/core/artifact_graph.rs#L156-L179
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/artifact_graph.rs#L166-L189
+x-okf-rs-fingerprint: sha256:db1180c239735ecbf84cedf96f034ae95efc45817e468f7607aa6ca0007f6f37
+x-okf-rs-body-hash: sha256:cfcb7932b361be378b26ad7851db002f81a6b39ba3e0635edeeca6830df29b2a
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/pipeline/run
     resolved_by: tree-sitter
@@ -30,6 +33,12 @@ relationships:
   - target: functions/src/core/artifact_graph/compute_states_shows_blocked_when_deps_missing
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/artifact_graph/implement_is_complete_only_once_every_task_is_checked
+    resolved_by: tree-sitter
+    confidence: exact
+  - target: functions/src/core/artifact_graph/ship_waits_for_every_code_writing_phase
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -46,3 +55,5 @@ relationships:
 - [first_ready_advances_as_artifacts_complete](../../../../../functions/src/core/artifact_graph/first_ready_advances_as_artifacts_complete.md)
 - [first_ready_is_none_when_everything_is_done](../../../../../functions/src/core/artifact_graph/first_ready_is_none_when_everything_is_done.md)
 - [compute_states_shows_blocked_when_deps_missing](../../../../../functions/src/core/artifact_graph/compute_states_shows_blocked_when_deps_missing.md)
+- [implement_is_complete_only_once_every_task_is_checked](../../../../../functions/src/core/artifact_graph/implement_is_complete_only_once_every_task_is_checked.md)
+- [ship_waits_for_every_code_writing_phase](../../../../../functions/src/core/artifact_graph/ship_waits_for_every_code_writing_phase.md)

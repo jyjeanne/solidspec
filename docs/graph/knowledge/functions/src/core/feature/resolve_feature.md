@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: resolve_feature
-resource: src/core/feature.rs#L111-L142
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/core/feature.rs#L111-L142
+x-okf-rs-fingerprint: sha256:66bdd9602c4af69bcd733e2e830ed41dfca505478bda9a2d211022b5f04052e5
+x-okf-rs-body-hash: sha256:d8f620d89d59a31f23bdb24d72dbf0e2e4b084247136418e568f798c949d1e88
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/feature/find_feature_dir_by_prefix
     resolved_by: tree-sitter
@@ -46,6 +49,9 @@ relationships:
   - target: functions/src/cli/plan/run
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/cli/plan/generate
+    resolved_by: tree-sitter
+    confidence: exact
   - target: functions/src/cli/review/run
     resolved_by: tree-sitter
     confidence: exact
@@ -76,6 +82,9 @@ relationships:
   - target: functions/src/core/feature/resolve_env_var_and_latest_fallback
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/feature/resolve_empty_specs_returns_error
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -100,6 +109,7 @@ relationships:
 - [run](../../../../functions/src/cli/implement/run.md)
 - [run](../../../../functions/src/cli/pipeline/run.md)
 - [run](../../../../functions/src/cli/plan/run.md)
+- [generate](../../../../functions/src/cli/plan/generate.md)
 - [run](../../../../functions/src/cli/review/run.md)
 - [run](../../../../functions/src/cli/security_review/run.md)
 - [run](../../../../functions/src/cli/ship/run.md)
@@ -110,3 +120,4 @@ relationships:
 - [run](../../../../functions/src/cli/tests_cmd/run.md)
 - [resolve_explicit_arg_wins](../../../../functions/src/core/feature/resolve_explicit_arg_wins.md)
 - [resolve_env_var_and_latest_fallback](../../../../functions/src/core/feature/resolve_env_var_and_latest_fallback.md)
+- [resolve_empty_specs_returns_error](../../../../functions/src/core/feature/resolve_empty_specs_returns_error.md)

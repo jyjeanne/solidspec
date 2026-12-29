@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: specify
-resource: src/cli/specify.rs#L1-L229
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-05T10:00:58Z"
+x-okf-rs-source: src/cli/specify.rs#L1-L229
+x-okf-rs-fingerprint: sha256:90c4f42efb8a355f17788a3263e3d335ecb7948700e84560c744ab74dd666cae
+x-okf-rs-body-hash: sha256:e1ed09d9b879d40f40dd89253f4c79c45f42a635f5c8205d21fa4f40a0e6d12e
+x-okf-rs-relationships:
   imports:
   - target: external/std-collections-hashmap
     resolved_by: tree-sitter

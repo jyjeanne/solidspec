@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: config
-resource: src/agents/config.rs#L1-L443
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-03T20:02:30Z"
+x-okf-rs-source: src/agents/config.rs#L1-L443
+x-okf-rs-fingerprint: sha256:d68cdf9c17a6b3a647f79e436e26d57335cfd9a0f166dc11f16420c4d098e7c8
+x-okf-rs-body-hash: sha256:6c516c92610dba1fe1f47aafef8f2fd4ee5f30badaf0abc7b0649b98568a6a64
+x-okf-rs-relationships:
   imports:
   - target: external/super
     resolved_by: tree-sitter

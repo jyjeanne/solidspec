@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: context_plan_not_truncated_when_under_limit
-resource: src/core/apex.rs#L645-L653
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/apex.rs#L663-L671
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:91fbbb732ae54ef8af61f2104be14fbd39d0135ad9d4070de41b5bcb114b908d
+x-okf-rs-body-hash: sha256:24cee63dfe3af852d7959d9fe036b1b7d3a27edebdce930c7a9fd98f1d25ba1d
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/apex/write_plan
     resolved_by: tree-sitter

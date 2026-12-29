@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: copy_embedded_templates
-resource: src/templates/mod.rs#L102-L114
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-29T09:36:45Z"
+x-okf-rs-source: src/templates/mod.rs#L102-L114
+x-okf-rs-fingerprint: sha256:f618712915089d0c61348df0c742f65c6dca07278514f50402b886028aca8fb1
+x-okf-rs-body-hash: sha256:65f7c32a4affd82f2378c3b7fb9fa5d661eed7ac3d54fe98d3ce409a65291949
+x-okf-rs-relationships:
   calls:
   - target: functions/src/templates/all
     resolved_by: tree-sitter

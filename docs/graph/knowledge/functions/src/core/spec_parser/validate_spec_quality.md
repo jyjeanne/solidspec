@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: validate_spec_quality
-resource: src/core/spec_parser.rs#L162-L196
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/core/spec_parser.rs#L162-L196
+x-okf-rs-fingerprint: sha256:47331024bd976fccc36ffdfd3afd031ce4f278186d652db882bb81a386eef964
+x-okf-rs-body-hash: sha256:8593bada10de7100beb47fe6d84cbfc8037063c783df2f129f6b814eb6a9ee5d
+x-okf-rs-relationships:
   called_by:
   - target: functions/src/cli/specify/write_spec
     resolved_by: tree-sitter

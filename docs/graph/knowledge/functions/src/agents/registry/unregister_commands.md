@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: unregister_commands
-resource: src/agents/registry.rs#L440-L504
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-09-04T15:02:43Z"
+x-okf-rs-source: src/agents/registry.rs#L440-L504
+x-okf-rs-fingerprint: sha256:3ddf1d494229244ac363f516f9c61ba04b3686d2eb9dd48ca7af803d03565686
+x-okf-rs-body-hash: sha256:0c462ca222844b186a563f5cbce162bdbe7eb0887a167d40a985e32caf2e1287
+x-okf-rs-relationships:
   calls:
   - target: functions/src/agents/formats/kimi_command_name
     resolved_by: tree-sitter

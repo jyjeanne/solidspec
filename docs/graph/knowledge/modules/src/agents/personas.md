@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: personas
-resource: src/agents/personas.rs#L1-L252
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-27T02:34:15Z"
+x-okf-rs-source: src/agents/personas.rs#L1-L252
+x-okf-rs-fingerprint: sha256:49188de844558c03f58a8db7c36af4e75fd5dcefe22977ab0fa7149816ff2133
+x-okf-rs-body-hash: sha256:2e9c689796755430ac88a78d316600e5b232493e1fabe2bb6acde530e17bf28d
+x-okf-rs-relationships:
   imports:
   - target: external/super
     resolved_by: tree-sitter

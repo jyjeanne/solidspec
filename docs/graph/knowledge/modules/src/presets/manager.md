@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: manager
-resource: src/presets/manager.rs#L1-L266
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-05-11T03:46:06Z"
+x-okf-rs-source: src/presets/manager.rs#L1-L266
+x-okf-rs-fingerprint: sha256:f002fc5fb4e5d3a63a633875fb00619caa059c599246b3e2947e72bb1592ed24
+x-okf-rs-body-hash: sha256:e7ccbc4de644f0274fc1f3c43c7cea77bbd3ea532d8d40a9694d2421f77bf254
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

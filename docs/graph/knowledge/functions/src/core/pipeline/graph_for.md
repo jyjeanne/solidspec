@@ -1,11 +1,16 @@
 ---
 type: Rust Function
 title: graph_for
-resource: src/core/pipeline.rs#L371-L374
-visibility: private
+tags:
+- test
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/pipeline.rs#L518-L521
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:32ff02516b487711f71cf25134d1631580606155c644aed3c9b170bb4bdf8a85
+x-okf-rs-body-hash: sha256:9490646eaff642440a78fe2faa2e7aef38fb3d5ac83f45eb4e71f057beb25720
+x-okf-rs-relationships:
   calls:
   - target: functions/src/core/schema/resolve_schema
     resolved_by: tree-sitter
@@ -14,6 +19,9 @@ relationships:
     resolved_by: tree-sitter
     confidence: exact
   called_by:
+  - target: functions/src/core/pipeline/filter_phases
+    resolved_by: tree-sitter
+    confidence: exact
   - target: functions/src/core/pipeline/should_skip_specify_when_spec_exists
     resolved_by: tree-sitter
     confidence: exact
@@ -77,6 +85,9 @@ relationships:
   - target: functions/src/core/pipeline/should_skip_security_review_when_report_exists
     resolved_by: tree-sitter
     confidence: exact
+  - target: functions/src/core/pipeline/every_builtin_schema_runs_its_phases_in_narrative_order
+    resolved_by: tree-sitter
+    confidence: exact
 ---
 
 # Signature
@@ -90,6 +101,7 @@ relationships:
 
 # Called by
 
+- [filter_phases](../../../../functions/src/core/pipeline/filter_phases.md)
 - [should_skip_specify_when_spec_exists](../../../../functions/src/core/pipeline/should_skip_specify_when_spec_exists.md)
 - [should_skip_clarify_when_no_markers](../../../../functions/src/core/pipeline/should_skip_clarify_when_no_markers.md)
 - [should_not_skip_clarify_when_markers_present](../../../../functions/src/core/pipeline/should_not_skip_clarify_when_markers_present.md)
@@ -111,3 +123,4 @@ relationships:
 - [should_skip_tests_when_dir_nonempty_via_schema_generates](../../../../functions/src/core/pipeline/should_skip_tests_when_dir_nonempty_via_schema_generates.md)
 - [should_skip_unknown_phase_defaults_false_when_absent_from_schema](../../../../functions/src/core/pipeline/should_skip_unknown_phase_defaults_false_when_absent_from_schema.md)
 - [should_skip_security_review_when_report_exists](../../../../functions/src/core/pipeline/should_skip_security_review_when_report_exists.md)
+- [every_builtin_schema_runs_its_phases_in_narrative_order](../../../../functions/src/core/pipeline/every_builtin_schema_runs_its_phases_in_narrative_order.md)

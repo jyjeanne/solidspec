@@ -1,11 +1,14 @@
 ---
 type: Rust Function
 title: init_project_with_feature
-resource: tests/change.rs#L9-L20
-visibility: private
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: tests/change.rs#L9-L20
+x-okf-rs-visibility: private
+x-okf-rs-fingerprint: sha256:d048542d63b4fe60b948d26038e0cf78b220f58593c12c1cc530d72a51ecd217
+x-okf-rs-body-hash: sha256:d5d45e4c31aa08dc0724442ca0f3e018cd3c5515c3f20829c790a5f735a74dc0
+x-okf-rs-relationships:
   called_by:
   - target: functions/tests/change/change_propose_creates_directory_and_files
     resolved_by: tree-sitter

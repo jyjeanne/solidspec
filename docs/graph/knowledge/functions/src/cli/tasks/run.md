@@ -1,10 +1,13 @@
 ---
 type: Rust Function
 title: run
-resource: src/cli/tasks.rs#L8-L75
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:19:11Z"
+x-okf-rs-source: src/cli/tasks.rs#L8-L82
+x-okf-rs-fingerprint: sha256:1d831b92530c8170ac772f3f43b183ad8dfd9388d834d2a9815adaa5ea707e94
+x-okf-rs-body-hash: sha256:9ada94e40a3bde70cffa5774c3ec6a8679345759045279ed3af6ef26f72a6d7c
+x-okf-rs-relationships:
   calls:
   - target: functions/src/config/find_project_root
     resolved_by: tree-sitter
@@ -40,7 +43,7 @@ relationships:
 
 # Signature
 
-`pub fn run(feature_id: Option<&str>, schema_name: &str) -> Result<()>`
+`pub fn run(feature_id: Option<&str>, schema_name: &str, force: bool) -> Result<()>`
 
 # Calls
 

@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: analyzer
-resource: src/core/analyzer.rs#L1-L1153
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T19:43:57Z"
+x-okf-rs-source: src/core/analyzer.rs#L1-L1147
+x-okf-rs-fingerprint: sha256:8c7518b3f58e6bf8f1ca5a0b52d07e430e83eac0310c4b95098c38ef4d9b6830
+x-okf-rs-body-hash: sha256:00468d772548fc365817ee414bd1e7e08e589b4db216ef0ca5001a463da2f31b
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter

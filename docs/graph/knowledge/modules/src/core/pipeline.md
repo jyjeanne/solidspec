@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: pipeline
-resource: src/core/pipeline.rs#L1-L803
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-12-29T20:17:30Z"
+x-okf-rs-source: src/core/pipeline.rs#L1-L950
+x-okf-rs-fingerprint: sha256:d21781e03447de7ac6afc44c6ae67964c0880c573671b807a3b153ab9c765e24
+x-okf-rs-body-hash: sha256:10241ac5d409a334e0ba7f8655cb476278907fa4dc0a1887e3a7497cdc73f388
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter
@@ -41,16 +44,23 @@ relationships:
 - [PhaseResult](../../../classes/src/core/pipeline/PhaseResult.md)
 - [schema_artifact_id](../../../functions/src/core/pipeline/schema_artifact_id.md)
 - [should_skip](../../../functions/src/core/pipeline/should_skip.md)
+- [agent_failure_unresolved](../../../functions/src/core/pipeline/agent_failure_unresolved.md)
 - [phase_type](../../../functions/src/core/pipeline/phase_type.md)
 - [next_step_hint](../../../functions/src/core/pipeline/next_step_hint.md)
 - [node](../../../functions/src/core/pipeline/node.md)
 - [points_at_ship_directly_instead_of_continue](../../../functions/src/core/pipeline/points_at_ship_directly_instead_of_continue.md)
 - [points_at_continue_for_a_regular_phase](../../../functions/src/core/pipeline/points_at_continue_for_a_regular_phase.md)
 - [falls_back_to_ship_when_nothing_is_ready](../../../functions/src/core/pipeline/falls_back_to_ship_when_nothing_is_ready.md)
-- [phases_for_schema](../../../functions/src/core/pipeline/phases_for_schema.md)
+- [phases_for_graph](../../../functions/src/core/pipeline/phases_for_graph.md)
+- [requires](../../../functions/src/core/pipeline/requires.md)
+- [is_custom_artifact](../../../functions/src/core/pipeline/is_custom_artifact.md)
+- [custom_artifacts](../../../functions/src/core/pipeline/custom_artifacts.md)
 - [filter_phases](../../../functions/src/core/pipeline/filter_phases.md)
 - [format_log_entry](../../../functions/src/core/pipeline/format_log_entry.md)
 - [write_log](../../../functions/src/core/pipeline/write_log.md)
+- [filter_phases](../../../functions/src/core/pipeline/filter_phases-2.md)
+- [every_builtin_schema_runs_its_phases_in_narrative_order](../../../functions/src/core/pipeline/every_builtin_schema_runs_its_phases_in_narrative_order.md)
+- [a_custom_schema_runs_the_phases_it_declares_in_the_order_it_requires](../../../functions/src/core/pipeline/a_custom_schema_runs_the_phases_it_declares_in_the_order_it_requires.md)
 - [graph_for](../../../functions/src/core/pipeline/graph_for.md)
 - [filter_all_phases](../../../functions/src/core/pipeline/filter_all_phases.md)
 - [filter_idsd_phases_includes_intent_and_evidence](../../../functions/src/core/pipeline/filter_idsd_phases_includes_intent_and_evidence.md)

@@ -1,10 +1,13 @@
 ---
 type: Rust Module
 title: implement
-resource: src/cli/implement.rs#L1-L113
 generated:
-  by: okf-rs/0.7.0
-relationships:
+  by: okf-rs/0.9.0
+  at: "2026-07-26T15:57:19Z"
+x-okf-rs-source: src/cli/implement.rs#L1-L113
+x-okf-rs-fingerprint: sha256:35515f28e5a35c445ad4c47de1199309d4be7af9f6375f638ae8a16d1c780304
+x-okf-rs-body-hash: sha256:f04d2446dcbd85b37f55ea2a847a292b6217a69157e8af5451d2fb1d8a48e7f4
+x-okf-rs-relationships:
   imports:
   - target: external/std-path-path
     resolved_by: tree-sitter
